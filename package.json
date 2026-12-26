@@ -1,15 +1,12 @@
 {
   "name": "terminalbio",
-  "version": "1.0.0",
+  "version": "4.0.0",
   "private": true,
   "scripts": {
-    "check": "node scripts/check.mjs",
-    "dev": "vite",
     "build": "node scripts/build.mjs",
-    "preview": "vite preview"
-  },
-  "devDependencies": {
-    "vite": "^6.1.0"
+    "check": "npm run build && node scripts/check.mjs",
+    "test": "node --test scripts/blog.test.mjs",
+    "start": "npm run build && npx --yes serve dist"
   },
   "dependencies": {
     "marked": "18.1.1",

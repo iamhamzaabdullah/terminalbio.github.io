@@ -1,40 +1,41 @@
 # terminalbio website
 
-Static, responsive website for terminalbio, including Biocompute, the Biological World Model, specialist models, and the XIRA research programs.
+Static site for terminalbio.com: a quiet, bright interface in iOS-style glass, with ray-traced glass sculptures of biology at four scales.
 
-## Run locally
+## Run it
 
-Run `npm run build`, then `python -m http.server 4173 --directory dist`. Open http://localhost:4173.
+    npm ci
+    npm start        # builds dist/ and serves it
 
-Run `npm ci` once before building. Dependencies are locked; Markdown is rendered and sanitized at build time.
+- `npm run build` writes the site to `dist/`
+- `npm run check` builds, then checks every link, asset, anchor and id, and the 26 XIRA3 studies
+- `npm test` checks blog publishing
 
-## Check and build
+Pushing to `main` deploys `dist/` through `.github/workflows/deploy-pages.yml`. `CNAME` keeps terminalbio.com.
 
-- `npm run check`: validate local links, assets, and the 26 XIRA3 study records.
-- `npm run build`: produce the deployment in `dist/`.
+## Where things are
 
-## Publish to GitHub Pages
+| Path | What it holds |
+| --- | --- |
+| `site/pages.mjs` | All page copy |
+| `site/studies.json` | The 26 XIRA3 studies |
+| `site/layout.mjs` | Header, tab bar, footer, icons and reusable blocks |
+| `site/assets/glass.css` | The whole design system, in one file |
+| `site/assets/h-*.webp`, `m-*.webp`, `h-molecule.mp4` | Glass renders and the hero loop |
+| `tools/` | The renderer that made them, with the exact settings |
+| `site/assets/ui.js` | Tabs, search, study finder, sharing sketch, contact form |
+| `content/posts/` | Blog articles, edited through Pages CMS (guide at `/admin/`) |
+| `p/geno/` | geno, unchanged |
 
-Upload the project files to the repository root, retaining `.github/workflows/deploy-pages.yml`, `scripts/`, all page folders, and `src/`. Push to main. The workflow builds the site and deploys only `dist/`.
+In page HTML, `"@path/"` is an internal link and `"~file"` is an asset. The build turns both into relative URLs.
 
-`CNAME` retains terminalbio.com. All page links use clean directory routes, including `/biocompute/`.
+## Behaviour worth knowing
 
-## Interactions
+- The site is light in both system themes, by design. Reduced motion, reduced transparency and increased contrast are respected.
+- Floating bars bend what passes under their rim in Chromium browsers. Safari and Firefox show frosted glass.
+- Pages are readable without JavaScript. Old `.html` addresses and `/keplerhealth/` redirect.
+- The contact form opens an email draft. Nothing is sent from the page.
+- **Blog drafts are not private.** They stay off the site but are visible in this public repository and its history.
+- The site makes no performance, client or availability claims beyond what is stated in the original copy.
 
-## Blog and browser editor
-
-The approved visual design is preserved. Blog articles build to `/blog/<filename>/` from JSON records in `content/posts/`. Only records with `published: true` appear on the website. Dates are display dates, not a scheduler. No example article is published.
-
-After uploading this project (including the hidden `.pages.yml`, `package-lock.json`, and updated workflow), visit https://app.pagescms.org/, sign in with GitHub, and authorize the Pages CMS GitHub App for **only** `iamhamzaabdullah/terminalbio.github.io`. Select `main`, then **Blog articles**. The editor also has an entry page at `/admin/`. This third-party permission must be approved by the repository owner; it has not been granted by this implementation.
-
-Write in the rich-text editor, review the formatted content, and save with **Publish on the website** disabled to draft. Enable it and save to publish. The existing GitHub Actions workflow installs locked dependencies, tests the renderer, and deploys the blog automatically. The editor previews content formatting; it is not a pixel-identical live-site preview. A future date does not delay publication.
-
-**Public repository warning:** drafts are excluded from the deployed article pages, but draft source and uploaded media remain visible in the public repository and Git history. Do not save confidential research. Deleting a post does not erase its Git history. Unpublishing takes effect after a successful deployment.
-
-Use lowercase, hyphen-separated filenames and keep them stable after publishing: filenames determine article URLs. Images go in `src/uploads`; a cover image needs alt text. The CMS only exposes blog records/media, not the design files, though its GitHub App permission scope is controlled by GitHub.
-
-Run `node --test scripts/blog.test.mjs` to check draft exclusion, clean routes, escaping, and unsafe HTML removal. To preview full article layouts locally, run `npm run build` and serve `dist/`. A fixture is tested in the temporary directory and never published.
-
-Homepage model details are native HTML disclosures and work without JavaScript. XIRA40 includes a research-stage explorer, chapter navigation, and expandable roadmap/flagships. XIRA3 includes combined search/category filtering, reset, empty states, and expandable study details. Scientific caveats and all planned studies remain.
-
-The public product pages describe terminalbio's research and infrastructure direction; no performance figures, client endorsements, or public API availability have been invented.
+Google Sans Flex is self-hosted under the SIL Open Font License (`site/assets/google-sans-flex-LICENSE.txt`).

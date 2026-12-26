@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="720" viewBox="0 0 455 80" fill="none" role="img" aria-label="terminalbio">
-  <defs><linearGradient id="signal" x1="8" y1="10" x2="62" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#54E3D5"/><stop offset="1" stop-color="#39AFC9"/></linearGradient></defs>
-  <g fill="url(#signal)">
-    <path d="M7 12h18v17h17v18H25v21H7V47h18V29H7z"/>
-    <path fill-rule="evenodd" d="M39 9h17v26h8a17 17 0 0 1 0 34H39V9Zm17 42v1h8a4 4 0 0 0 0-8h-8v7Z"/>
-  </g>
-  <text x="78" y="56" fill="#1C3042" font-family="Space Grotesk, 'Segoe UI', sans-serif" font-size="43" font-weight="600" letter-spacing="-1.7">terminalbio</text>
-</svg>

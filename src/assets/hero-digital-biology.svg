@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" fill="none">
- <defs><linearGradient id="path" x1="150" y1="180" x2="740" y2="560" gradientUnits="userSpaceOnUse"><stop stop-color="#D2604E"/><stop offset=".55" stop-color="#E2A06D"/><stop offset="1" stop-color="#628D87"/></linearGradient><radialGradient id="core"><stop stop-color="#FFF6EC"/><stop offset=".65" stop-color="#E8A38A"/><stop offset="1" stop-color="#C95042"/></radialGradient></defs>
- <g stroke="url(#path)" stroke-width="2.2" opacity=".68"><path d="M180 330C198 190 342 128 450 183c105-58 249 12 270 147 21 134-87 239-215 223-92 51-235 14-284-91-21-45-30-85-41-132Z"/><path d="M180 330 450 183l270 147-215 223-284-91 229-279 55 370" opacity=".38"/></g>
- <g fill="#FBF8F2" stroke="url(#path)" stroke-width="3"><circle cx="180" cy="330" r="15"/><circle cx="450" cy="183" r="15"/><circle cx="720" cy="330" r="15"/><circle cx="505" cy="553" r="15"/><circle cx="221" cy="462" r="15"/><circle cx="450" cy="553" r="15"/></g>
- <circle cx="450" cy="363" r="87" fill="#D85F4C" opacity=".12"/><circle cx="450" cy="363" r="56" fill="url(#core)" stroke="#C95042" stroke-width="2"/><circle cx="450" cy="363" r="21" fill="#FBF8F2"/>
- <g fill="#A94A3D"><circle cx="180" cy="330" r="5"/><circle cx="450" cy="183" r="5"/><circle cx="720" cy="330" r="5"/><circle cx="505" cy="553" r="5"/><circle cx="221" cy="462" r="5"/><circle cx="450" cy="553" r="5"/></g>
-</svg>

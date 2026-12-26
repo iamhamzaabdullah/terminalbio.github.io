@@ -2,6 +2,7 @@ import {readFile,readdir,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,basename} from 'node:path';
 import {marked} from 'marked';
 import sanitizeHtml from 'sanitize-html';
+import {renderPage,hero,sec} from '../site/layout.mjs';
 export const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function renderBody(body){return sanitizeHtml(marked.parse(body),{allowedTags:sanitizeHtml.defaults.allowedTags.concat(['img']),allowedAttributes:{...sanitizeHtml.defaults.allowedAttributes,img:['src','alt','title','width','height'],a:['href','title']},allowedSchemes:['https','http','mailto'],allowProtocolRelative:false});}
 export function validatePost(p,file){
@@ -14,33 +15,27 @@ export function validatePost(p,file){
  if(p.cover&&!p.cover_alt?.trim())throw Error(file+': add a cover image description');
  return {...p,slug};
 }
-export function pageShell(home,{title,description,path,content,base='../',noindex=false,extraScripts=''}){
- let head=home.match(/<head>([\s\S]*?)<\/head>/)[1].replace(/<title>[\s\S]*?<\/title>/,'<title>'+escape(title)+' — terminalbio</title>').replace(/<meta name="description"[^>]*>/,'<meta name="description" content="'+escape(description)+'">').replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="https://terminalbio.com/'+path+'">');
- head='<base href="'+base+'">'+head+'<link rel="stylesheet" href="src/blog.css?v=20261115-editorial">'+(noindex?'<meta name="robots" content="noindex,nofollow">':'');
- const header=home.match(/<header[\s\S]*?<\/header>/)[0];
- const footer=home.match(/<footer[\s\S]*?<\/footer>/)[0];
- return '<!doctype html><html lang="en"><head>'+head+'</head><body><a class="skip-link" href="'+path+'#main">Skip to content</a>'+header+'<main id="main">'+content+'</main>'+footer+'<script src="src/main.js?v=20261115-no-secondary-nav" defer></script>'+extraScripts+'</body></html>';
-}
-export async function buildBlog(root,out){
- const home=await readFile(resolve(root,'index.html'),'utf8');
+const day=p=>new Date(p.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+export async function loadPosts(root){
  const files=(await readdir(resolve(root,'content/posts'))).filter(f=>f.endsWith('.json'));
  const posts=[];for(const file of files){const p=validatePost(JSON.parse(await readFile(resolve(root,'content/posts',file),'utf8')),file);if(p)posts.push(p);}
- posts.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)||a.slug.localeCompare(b.slug));
- const date=p=>new Date(p.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
- const category=p=>escape(p.topic||'Research');
- const art=(p,kind='')=>p?.cover?'<img loading="lazy" src="'+escape(p.cover)+'" alt="'+escape(p.cover_alt)+'">':'<img loading="lazy" src="/src/assets/biological-field.svg" alt="Abstract terminalbio visualization of biological systems">';
- const lead=posts[0];
- const hero='<section class="insights-masthead"><p class="section-kicker">TERMINALBIO / STORIES</p><h1>Research, in motion.</h1><p>New findings, methods, and ideas in biological computation.</p></section>';
- const leadStory=posts.length?'':'<section class="insights-lead insights-lead--empty" aria-label="Featured research"><div class="insights-lead-image">'+art(null)+'</div><div class="insights-lead-copy"><span class="insights-label">FROM TERMINALBIO</span><p class="insights-meta">BIOLOGY · COMPUTATION · EXPERIMENT</p><h2>Our first articles are on their way.</h2><p class="insights-excerpt">We are preparing reporting and perspectives on biological intelligence, model building, and experimental discovery.</p><a class="insights-more" href="research/">Explore our research <span aria-hidden="true">↗</span></a></div></section>';
- const cards=posts.map(p=>'<article class="insight-card"><a class="insight-card-image" href="blog/'+p.slug+'/">'+art(p)+'</a><div class="insight-card-copy"><h2><a href="blog/'+p.slug+'/">'+escape(p.title)+'</a></h2><p class="insight-card-excerpt">'+escape(p.excerpt)+'</p><div class="insight-card-foot"><span class="insight-author">'+escape(p.author)+'</span><span class="insight-date"><strong>'+category(p)+'</strong><i>·</i>'+escape(date(p))+'</span></div></div></article>').join('');
- const latest=posts.length?'<section class="insights-latest" aria-label="Latest stories"><div class="insights-section-head"><div><span class="insights-label">LATEST</span><h2>Stories from terminalbio</h2></div></div><div class="insights-grid">'+cards+'</div></section>':'';
- const content=hero+(posts.length?latest:leadStory);
- await mkdir(resolve(out,'blog'),{recursive:true});
- await writeFile(resolve(out,'blog/index.html'),pageShell(home,{title:'Insights',description:'Ideas, discoveries, and perspectives at the edge of computation and life science.',path:'blog/',content}));
- for(const p of posts){
-  const readTime=Math.max(1,Math.ceil(p.body.trim().split(/\s+/).length/210));
-  const content='<header class="article-header"><a class="article-back" href="blog/">← Insights</a><p class="journal-meta">'+category(p)+' · '+escape(date(p))+' · '+readTime+' MIN READ</p><h1>'+escape(p.title)+'</h1><p class="excerpt">'+escape(p.excerpt)+'</p><p class="article-author">By '+escape(p.author)+'</p>'+(p.cover?'<img class="article-cover" src="'+escape(p.cover)+'" alt="'+escape(p.cover_alt)+'">':'')+'</header><article class="article-body">'+renderBody(p.body)+'</article><div class="article-end"><span>END OF STORY</span><a href="blog/">More terminalbio stories ↗</a></div>';
-  await mkdir(resolve(out,'blog',p.slug),{recursive:true});await writeFile(resolve(out,'blog',p.slug,'index.html'),pageShell(home,{title:p.title,description:p.excerpt,path:'blog/'+p.slug+'/',base:'../../',content}));
- }
+ return posts.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)||a.slug.localeCompare(b.slug));
+}
+// The editor's alt text sometimes carries caption markup; screen readers should not hear asterisks.
+const alt=t=>escape(String(t||'').replace(/^\*+|\*+$/g,''));
+const card=(p,h='h2')=>`<a class="post" href="@blog/${p.slug}/"><div class="cover">${p.cover?`<img loading="lazy" src="${escape(p.cover)}" alt="${alt(p.cover_alt)}">`:'<img loading="lazy" src="~h-molecule.webp" alt="">'}</div><div class="txt"><${h}>${escape(p.title)}</${h}><p>${escape(p.excerpt)}</p><span class="soft">${escape(p.author)}, ${escape(day(p))}</span></div></a>`;
+export const latest=posts=>posts.length?sec('Latest','Findings, methods and ideas in biological computation.',`<div class="posts">${posts.slice(0,2).map(p=>card(p,'h3')).join('')}</div>`):'';
+export function blogPages(posts){
+ const cards=posts.map(p=>card(p)).join('');
+ const index={path:'blog/',title:'Blog',desc:'New findings, methods and ideas in biological computation.',scale:1,html:hero('Research, in motion','New findings, methods and ideas in biological computation.',{art:['h-tissue']})+(posts.length?`<section class="sec"><div class="posts">${cards}</div></section>`:`<section class="sec"><div class="wide glass"><h2>Our first articles are on their way</h2><p>We are preparing reporting and perspectives on biological intelligence, model building and experimental discovery.</p><div class="acts"><a class="btn main" href="@research/">Read about our research</a></div></div></section>`)};
+ return [index,...posts.map(p=>{
+  const mins=Math.max(1,Math.ceil(p.body.trim().split(/\s+/).length/210));
+  return {path:'blog/'+p.slug+'/',title:p.title,desc:p.excerpt.slice(0,220),post:true,scale:1,html:`<article class="article glass"><a class="more" href="@blog/">All articles</a><h1>${escape(p.title)}</h1><p class="lead">${escape(p.excerpt)}</p><p class="soft" style="margin-top:16px">${escape(p.author)}, ${escape(day(p))}, ${mins} min read</p>${p.cover?`<img class="cov" src="${escape(p.cover)}" alt="${alt(p.cover_alt)}">`:''}<div class="body">${renderBody(p.body)}</div></article>`};
+ })];
+}
+export async function buildBlog(root,out){
+ const posts=await loadPosts(root),list=blogPages(posts);
+ for(const p of list){await mkdir(resolve(out,p.path),{recursive:true});await writeFile(resolve(out,p.path,'index.html'),renderPage(p));}
  console.log('Blog built: '+posts.length+' published articles; drafts excluded.');
+ return list;
 }
