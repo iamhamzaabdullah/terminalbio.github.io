@@ -20,7 +20,9 @@ const blog=await buildBlog(root,out),all=[...pages,...blog];
 
 // Search index: every public page and all XIRA3 studies.
 const kind={systematic:'Systematic review',scoping:'Scoping review',meta:'Meta-analysis',original:'Original research'};
-const index=[...all.filter(p=>!p.noindex).map(p=>({p:p.path,t:p.path?p.title:'Home',d:p.desc,k:p.post?'Article':'Page'})),...studies.map(s=>({p:s.link||'xira3/',t:s.title,d:s.text,k:kind[s.type]}))];
+const index=[...all.filter(p=>!p.noindex).map(p=>({p:p.path,t:p.path?p.title:'Home',d:p.desc,k:p.post?'Article':'Page'})),{p:geno.path,t:'geno',d:geno.desc,k:'Tool'},...studies.map(s=>({p:s.link||'xira3/'+(s.id?'#'+s.id:''),t:s.title,d:s.text,k:kind[s.type]}))];
+// geno runs outside the one-page preview.
+const GENO='https://claude.ai/artifact/B8n47ephbUyXLf5LwKthET';
 const indexJs='window.TB_INDEX='+JSON.stringify(index)+';';
 await put(resolve(out,'assets/search-index.js'),indexJs);
 
@@ -37,13 +39,13 @@ if(process.argv.includes('--preview')){
  const dir=resolve(root,'preview');await rm(dir,{recursive:true,force:true});await mkdir(dir,{recursive:true});
  const {before,after}=shell('');
  let html=`${before.replace('href="#main"','href="#home"')}\n${live.map(p=>mainTag(p,true)).join('\n')}\n${after}`;
- html=html.replace(/"@([^"]*)"/g,(_,u)=>{const [p,h]=u.split('#');return `"#${slug(p)}${h?'--'+h:''}"`;}).replace(/"~([^"]*)"/g,'"$1"').replace(/"\/src\/uploads\/([^"]*)"/g,'"$1"');
+ html=html.replaceAll('"@p/geno/"',`"${GENO}"`).replace(/"@([^"]*)"/g,(_,u)=>{const [p,h]=u.split('#');return `"#${slug(p)}${h?'--'+h:''}"`;}).replace(/"~([^"]*)"/g,'"$1"').replace(/"\/src\/uploads\/([^"]*)"/g,'"$1"');
  const read=f=>readFile(resolve(root,'site/assets',f),'utf8');
  await put(resolve(dir,'index.html'),`<!doctype html>
 <html lang="en" data-single><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>terminalbio redesign</title><link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="claude:search" content="A website redesign for terminalbio, a computational biology startup. Bright, quiet pages with large type, ray-traced glass sculptures of molecules, cells, tissue and the body, and translucent glass controls. Visitors switch scale, search 28 studies and browse every page.">
+<meta name="claude:search" content="A website redesign for terminalbio, a computational biology startup. Bright, quiet pages with large type, ray-traced glass sculptures of molecules, cells, tissue and the body, and translucent glass controls. Visitors switch scale, search 30 studies and browse every page.">
 <style>${await read('glass.css')}</style></head><body>${html}
-<script>${indexJs}</script><script>${await read('ui.js')}</script></body></html>`);
+<script>window.TB_INDEX=${JSON.stringify(index.filter(e=>e.p!==geno.path))};</script><script>${await read('ui.js')}</script></body></html>`);
  const used=new Set([...html.matchAll(/"([\w-]+\.(?:webp|mp4|svg))"/g)].map(m=>m[1]).concat('google-sans-flex.woff2','favicon.svg'));
  for(const f of used)await cp(resolve(root,'site/assets',f),resolve(dir,f)).catch(()=>cp(resolve(root,'src/uploads',f),resolve(dir,f)));
 }

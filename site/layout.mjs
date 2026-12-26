@@ -31,7 +31,7 @@ const TABS = [['', 'Home', 'home'], ['biocompute/', 'Compute', 'chip'], ['resear
 const MENU = [['', 'Home', 'home'], ['biocompute/', 'Biocompute', 'chip'], ['platform/', 'Platform', 'layers'], ['models/', 'Models', 'grid'], ['applications/', 'Applications', 'drag'], ['kuiperhealth/', 'Kuiper Health', 'person'], ['research/', 'Research', 'flask'], ['xira40/', 'XIRA 2040', 'time'], ['xira3/', 'XIRA3', 'layers'], ['blog/', 'Blog', 'pen'], ['about/', 'About', 'person'], ['contact/', 'Contact', 'mail']];
 
 // Which nav item a page belongs to
-const area = p => p.startsWith('kuiperhealth/') ? 'kuiperhealth/' : p.startsWith('blog/') ? 'blog/' : ['xira3/', 'xira40/', 'arcarupa/'].includes(p) ? 'research/' : ['platform/', 'models/'].includes(p) ? 'biocompute/' : p;
+const area = p => p.startsWith('p/geno') ? 'applications/' : p.startsWith('kuiperhealth/') ? 'kuiperhealth/' : p.startsWith('blog/') ? 'blog/' : ['xira3/', 'xira40/', 'arcarupa/'].includes(p) ? 'research/' : ['platform/', 'models/'].includes(p) ? 'biocompute/' : p;
 const links = (list, at, icon) => list.map(([p, t, i]) => `<a href="@${p}"${p === at ? ' aria-current="page"' : ''}>${icon ? ic(i) : ''}${icon ? `<span>${t}</span>` : t}</a>`).join('');
 
 export const shell = at => ({

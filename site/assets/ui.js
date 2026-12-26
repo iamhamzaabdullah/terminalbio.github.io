@@ -70,17 +70,19 @@
   /* XIRA3 study finder */
   function initStudies(scope) {
     const box = $('[data-studies]', scope); if (!box || box.dataset.live) return; box.dataset.live = 1;
-    const input = $('input', box), chips = $$('[data-filter]', box), rows = $$('[data-type]', box), count = $('[data-count]', box), none = $('[data-none]', box), bar = $('.chips', box);
-    let type = 'all';
+    const input = $('input', box), chips = $$('[data-filter]', box), topics = $$('[data-topic]', box), groups = $$('[data-group]', box), rows = $$('[data-type]', box), count = $('[data-count]', box), none = $('[data-none]', box), bars = $$('.chips', box);
+    let type = 'all', topic = 'all';
     const run = () => {
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
-      rows.forEach(r => { const ok = (type === 'all' || r.dataset.type === type) && words.every(w => r.textContent.toLowerCase().includes(w)); r.hidden = !ok; n += ok; });
+      rows.forEach(r => { const ok = (type === 'all' || r.dataset.type === type) && (topic === 'all' || r.closest('[data-group]').dataset.group === topic) && words.every(w => (r.textContent + ' ' + $('h3', r.closest('[data-group]')).textContent).toLowerCase().includes(w)); r.hidden = !ok; n += ok; });
+      groups.forEach(g => { g.hidden = !$('[data-type]:not([hidden])', g); });
       count.textContent = n === rows.length ? 'Showing all ' + n + ' studies' : 'Showing ' + n + ' of ' + rows.length + ' studies';
-      none.hidden = n > 0; thumb(bar);
+      none.hidden = n > 0; bars.forEach(thumb);
     };
-    chips.forEach(c => c.addEventListener('click', () => { type = c.dataset.filter; chips.forEach(o => o.setAttribute('aria-pressed', o === c)); run(); reveal(bar, c); }));
+    chips.forEach(c => c.addEventListener('click', () => { type = c.dataset.filter; chips.forEach(o => o.setAttribute('aria-pressed', o === c)); run(); reveal(c.parentElement, c); }));
+    topics.forEach(c => c.addEventListener('click', () => { topic = c.dataset.topic; topics.forEach(o => o.setAttribute('aria-pressed', o === c)); run(); reveal(c.parentElement, c); }));
     input.addEventListener('input', run);
-    $('[data-reset]', box).addEventListener('click', () => { input.value = ''; chips[0].click(); input.focus(); });
+    $('[data-reset]', box).addEventListener('click', () => { input.value = ''; topics[0].click(); chips[0].click(); input.focus(); });
     run();
   }
 
@@ -160,10 +162,14 @@
       $$('.topnav a,.tabbar a').forEach(a => { if (a.getAttribute('href') === '#' + area) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       if (!first || at) scrollTo({ top: 0, behavior: 'instant' });
       boot(m);
-      const el = at && $('#' + CSS.escape(at), m); if (el) el.scrollIntoView();
+      const el = at && $('#' + CSS.escape(at), m); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView(); }
       else if (!first) { const h = $('h1', m); h.tabIndex = -1; h.focus({ preventScroll: true }); }
     };
     addEventListener('hashchange', () => { if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => go()); else go(); });
     go(true);
-  } else boot($('main'));
+  } else {
+    boot($('main'));
+    const open = () => { const el = location.hash && document.getElementById(location.hash.slice(1)); if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); } };
+    addEventListener('hashchange', open); open();
+  }
 })();

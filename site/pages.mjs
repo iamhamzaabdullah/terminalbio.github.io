@@ -48,7 +48,19 @@ const STAGES = [
   [2038, 2040, 'Frontier biology', 'Evaluate whether engineered control can produce resilient function across more complex biological contexts.'],
 ];
 const track = ([a, b], i) => `<div class="track${i ? '' : ' now'}" aria-hidden="true"><i style="--l:${((a - 2026) / 14 * 100).toFixed(1)}%;--b:${((b - a) / 14 * 100).toFixed(1)}%"></i></div>`;
-const TYPES = [['systematic', 'Systematic reviews', 6], ['scoping', 'Scoping reviews', 6], ['meta', 'Meta-analyses', 4], ['original', 'Original research', 12]];
+const TYPES = [['systematic', 'Systematic reviews'], ['scoping', 'Scoping reviews'], ['meta', 'Meta-analyses'], ['original', 'Original research']].map(t => [...t, studies.filter(s => s.type === t[0]).length]);
+const FIELDS = [
+  ['rare', 'Rare disease genomics', 'What a variant changes, from a transcript to a child’s face.'],
+  ['rna', 'RNA and aptamers', 'Designing RNA that binds a target or corrects a transcript.'],
+  ['cancer', 'Cancer resistance', 'How tumors adapt to treatment, and what the tissue around them adds.'],
+  ['state', 'Cell state and aging', 'Stress, senescence and what lets a cell recover.'],
+  ['neuro', 'Neuroscience', 'Synapses, glia and neural models, read and controlled with light.'],
+  ['organoid', 'Organoids and repair', 'When a model tissue is mature enough to answer the question.'],
+  ['microbiome', 'Microbiome and metabolism', 'What microbial metabolites can tell us, and how reliably.'],
+].map(f => [...f, studies.filter(s => s.field === f[0])]);
+const one = { systematic: 'Systematic review', scoping: 'Scoping review', meta: 'Systematic review and meta-analysis', original: 'Original research' };
+const TOTAL = studies.length, cap = t => t[0].toUpperCase() + t.slice(1);
+const state = s => st({ 'in publication': 'open' }[s.state] || 'dev', cap(s.state));
 const countBar = `<div class="count" role="img" aria-label="${TYPES.map(t => t[2] + ' ' + t[1]).join(', ')}">${TYPES.map(t => `<i style="--f:${t[2]}">${t[2]}</i>`).join('')}</div>`;
 
 /* ---------- Home ---------- */
@@ -67,7 +79,7 @@ const home = hero('Biology, made actionable', 'Model biological state. Design in
 + sec('Where things stand', 'What you can use today, and what is still a plan.', rows([
   ['BindFM, XUZU and RNX', 'Research prototypes with public repositories.', '@models/', st('open', 'Open prototype')],
   ['Biocompute', 'The runtime that connects the models to evaluation and experiments.', '@biocompute/', st('dev', 'In development')],
-  ['XIRA3', 'Twenty-eight reviews and original studies, 2026 to 2029.', '@xira3/', st('plan', 'Planned')],
+  ['XIRA3', 'Thirty reviews and original studies, 2026 to 2029. Two are in publication.', '@xira3/', st('dev', 'Under way')],
   ['Kuiper Health', 'Card, app and record exchange. First tests would use synthetic data only.', '@kuiperhealth/', st('idea', 'Early concept')]]))
 + '{{latest}}'
 + cta('Bring your hardest biological question', 'Hard to bind, hard to predict, or too large to search by intuition.', btn('@contact/', 'Start a conversation'));
@@ -105,12 +117,17 @@ const models = hero('Specialists in a shared world', 'Each terminalbio system ha
 const applications = hero('Designing better biological bets', 'We help teams make an explicit path from a hard biological question to a ranked, testable intervention.', { art: ['h-tree'], acts: btn('@contact/', 'Start a program') })
 + sec('Four places to begin', 'Each route ends in an experiment, not a prediction.', appSplit('aa'))
 + sec('Fewer blind iterations, more signal', 'We work with teams where the important biological decision is still uncertain.', cards([['Hard to bind', 'A target that resists conventional discovery.'], ['Hard to predict', 'A response that could go several ways.'], ['Too large to search', 'A design space nobody can cover by intuition.']]))
++ sec('A tool to try now', 'It runs in your browser, and nothing you enter is sent to a server.', `<div class="mosaic"><article class="media"><img src="~h-pedigree.webp" alt="A family tree of glass squares and circles, joined by glass lines" loading="lazy"><div class="flow bar"><h3>geno</h3><p>A pedigree workspace for genetic counselling. Draw a family history, record findings as reported and save a clear report.</p><ol><li><b>Build</b><span>Up to five generations</span></li><li><b>Record</b><span>Conditions, ages, findings</span></li><li><b>Save</b><span>Encrypted backup, PDF report</span></li><li><b>Status</b><span>In development</span></li></ol>${more('@p/geno/', 'Open geno')}</div></article></div>`, 'geno')
 + cta('Which of these is yours?', 'Describe the target, the system or the decision. We will reply about whether we can help.', btn('@contact/', 'Start a program'));
 
 /* ---------- Research ---------- */
-const research = hero('Build the field with us', 'Useful biological intelligence must be rigorous, inspectable and connected to the experiments that make it better.', { art: ['h-horizon'], acts: btn('@xira3/', 'Search the 28 studies') })
+const featured = ['ntrk1', 'kpc2', 'frameshift'].map(id => studies.find(s => s.id === id));
+const research = hero('Build the field with us', 'Useful biological intelligence must be rigorous, inspectable and connected to the experiments that make it better.', { art: ['h-horizon'], acts: btn('@research/#now', 'See current work') + btn('@xira3/', `Search the ${TOTAL} studies`, false) })
 + `<section class="sec"><div class="two"><h2>One biology, many scales</h2><div class="prose"><p>Most biological systems are studied in fragments: a sequence benchmark here, a structural prediction there, an assay elsewhere. terminalbio develops models and tools that make those fragments more interoperable.</p><p>Our work is organized around a simple question: what representation would let an agent reason from a molecular observation to a biological decision with calibrated uncertainty?</p></div></div></section>`
-+ sec('Three ways in', '', rows([['XIRA 2040', 'A staged strategy to 2040: observe, predict, establish causality, perturb and program biological systems.', '@xira40/'], ['XIRA3', 'Twenty-eight reviews and original studies that turn the strategy into tractable questions.', '@xira3/'], ['Open models', 'Tools others can inspect, extend and test, alongside experiments built around useful learning.', GH, ic('out')], ['Blog', 'Findings, methods and ideas in biological computation.', '@blog/']]));
++ sec('Current work', 'What we are building, writing and publishing now.', `<div class="mosaic"><article class="media"><img src="~h-face.webp" alt="A pale sculpted head with closed eyes" loading="lazy"><div class="flow bar"><h3>ARCARUPA</h3><p>Facial phenotyping for children with rare genetic disorders, calibrated to their own ancestry.</p><ol><li><b>Nusantara</b><span>Indonesia, in development</span></li><li><b>Pan-Asia</b><span>Depends on Nusantara</span></li><li><b>Method</b><span>ISRA, five facial regions</span></li></ol>${more('@arcarupa/', 'Explore ARCARUPA')}</div></article></div><div class="papers">${rows(featured.map(s => [s.title, `${one[s.type]}. ${s.text}`, '@xira3/#' + s.id, state(s)]))}</div>`, 'now')
++ sec('Seven fields, one program', `All ${TOTAL} studies belong to XIRA3, the first three years of XIRA 2040.`, rows(FIELDS.map(([k, t, d, l]) => [t, d, '@xira3/#' + k, `<span class="tag">${l.length} studies</span>`])))
++ sec('Four ways in', '', rows([['XIRA 2040', 'A staged strategy to 2040: observe, predict, establish causality, perturb and program biological systems.', '@xira40/'], ['XIRA3', 'Thirty reviews and original studies that turn the strategy into tractable questions.', '@xira3/'], ['Open models', 'Tools others can inspect, extend and test, alongside experiments built around useful learning.', GH, ic('out')], ['Blog', 'Findings, methods and ideas in biological computation.', '@blog/']]))
++ cta('Bring a question worth testing', 'We look for collaborators with data, methods or clinical experience in any of these fields.', btn('@contact/', 'Discuss a collaboration'), 'h-rna');
 
 /* ---------- XIRA 2040 ---------- */
 const FLAG = [['Optical causal mapping with single-cell multiomics', 'Connect targeted activity changes to cell-state responses.'], ['Closed-loop stabilization of neural states', 'Test feedback control against defined electrophysiological state criteria.'], ['Multiplexed control in neural organoids', 'Develop spatially and temporally resolved perturbations in human models.'], ['Spatial multiomics after patterned perturbation', 'Resolve how local interventions reshape tissue neighborhoods.'], ['Optogenetic control of intestinal organoid repair', 'Ask how defined signals affect regenerative trajectories.'], ['Adaptive optical control with biosensors', 'Use measured molecular state to inform the next perturbation.'], ['Light-addressable biological controllers', 'Engineer and characterize controllers with explicit operating limits.'], ['Optical tests of AI-predicted state changes', 'Design perturbations that challenge model predictions causally.'], ['Programmable neuroimmune interactions', 'Probe reciprocal signaling with cell-type and time-aware control.'], ['From actuators to adaptive control', 'Link perturbation, sensing and feedback into one testable system.']];
@@ -123,11 +140,12 @@ const xira40 = hero('XIRA 2040: biology, made programmable', 'Our long-horizon r
 + cta('Evidence before therapeutic claims', 'Any path toward translation must first establish delivery, specificity, safety, reversibility and durable benefit. XIRA prioritizes rigorous causal evidence.', btn('@contact/', 'Discuss a collaboration'));
 
 /* ---------- XIRA3 ---------- */
-const one = { systematic: 'Systematic review', scoping: 'Scoping review', meta: 'Systematic review and meta-analysis', original: 'Original research' };
-const xira3 = hero('28 studies, four kinds of evidence', 'XIRA3 is the first three years of XIRA 2040, from 2026 to 2029: rigorous synthesis, testable hypotheses and original studies designed to strengthen experimental biology.', { art: ['h-cell'], extra: banner('plan', 'Planned studies, with ARCARUPA Nusantara in development') })
+const kindOf = s => `<span class="d">${one[s.type]}${s.state ? state(s) : ''}</span>`;
+const studyRow = s => s.link ? `<a class="row study" data-type="${s.type}" href="@${s.link}"><b>${s.title}</b>${ic('chev')}${kindOf(s)}<span hidden>${s.text}</span></a>` : `<details data-type="${s.type}"${s.id ? ` id="${s.id}"` : ''}><summary class="row"><b>${s.title}</b>${ic('chev')}${kindOf(s)}</summary><div class="in"><p>${s.text}</p></div></details>`;
+const xira3 = hero(`${TOTAL} studies across seven fields`, 'XIRA3 is the first three years of XIRA 2040, from 2026 to 2029: rigorous synthesis, testable hypotheses and original studies designed to strengthen experimental biology.', { art: ['h-cell'], extra: banner('dev', 'Two in publication, one in work, ARCARUPA in development') })
 + `<section class="sec" data-studies><div class="head"><h2>Find a research question</h2><p>Reviews map what is known and expose gaps. Original research turns selected gaps into measurable questions.</p></div>
-<div class="find glass"><label class="field">${ic('search')}<input id="study-q" type="search" placeholder="RNA, organoids, resistance" aria-label="Search studies" autocomplete="off"></label><div class="seg chips" role="group" aria-label="Study type"><button type="button" data-filter="all" aria-pressed="true">All</button>${TYPES.map(t => `<button type="button" data-filter="${t[0]}" aria-pressed="false">${t[1]} ${t[2]}</button>`).join('')}</div><div class="findfoot"><span data-count role="status">28 studies</span><button type="button" data-reset>Reset</button></div></div>
-<div class="rows glass">${studies.map(s => s.link ? `<a class="row study" data-type="${s.type}" href="@${s.link}"><b>${s.title}</b>${ic('chev')}<span class="d">${one[s.type]}, ${s.state}</span><span hidden>${s.text}</span></a>` : `<details data-type="${s.type}"><summary class="row"><b>${s.title}</b>${ic('chev')}<span class="d">${one[s.type]}</span></summary><div class="in"><p>${s.text}</p></div></details>`).join('')}<p class="none" data-none hidden>No study matches. Try a broader term, or reset the filters.</p></div></section>`
+<div class="find glass"><label class="field">${ic('search')}<input id="study-q" type="search" placeholder="RNA, organoids, in publication" aria-label="Search studies" autocomplete="off"></label><div class="seg chips" role="group" aria-label="Study type"><button type="button" data-filter="all" aria-pressed="true">All</button>${TYPES.map(t => `<button type="button" data-filter="${t[0]}" aria-pressed="false">${t[1]} ${t[2]}</button>`).join('')}</div><div class="seg chips" role="group" aria-label="Field"><button type="button" data-topic="all" aria-pressed="true">All fields</button>${FIELDS.map(f => `<button type="button" data-topic="${f[0]}" aria-pressed="false">${f[1]}</button>`).join('')}</div><div class="findfoot"><span data-count role="status">${TOTAL} studies</span><button type="button" data-reset>Reset</button></div></div>
+${FIELDS.map(([k, t, d, list]) => `<section class="topic" id="${k}" data-group="${k}"><div class="topic-h"><h3>${t}</h3><p>${d}</p></div><div class="rows glass">${list.map(studyRow).join('')}</div></section>`).join('')}<p class="none" data-none hidden>No study matches. Try a broader term, or reset the filters.</p></section>`
 + cta('Work on one of these with us', 'XIRA3 studies are deliberately tractable. They establish the methods, evidence and collaborations for the longer research arc.', btn('@contact/', 'Discuss a collaboration') + btn('@xira40/', 'See XIRA 2040', false));
 
 /* ---------- ARCARUPA ---------- */
@@ -248,7 +266,7 @@ export const pages = [
   { path: 'applications/', title: 'Applications', desc: 'Binder discovery, resistance prediction, RNA therapeutics and programmable biology.', html: applications },
   { path: 'research/', title: 'Research', desc: 'The research thesis, XIRA 2040, XIRA3 and open models.', html: research },
   { path: 'xira40/', title: 'XIRA 2040', desc: 'A staged research strategy from observing biological systems to engineering how they change.', html: xira40 },
-  { path: 'xira3/', title: 'XIRA3', desc: 'Search 28 reviews and original studies, 2026 to 2029.', html: xira3 },
+  { path: 'xira3/', title: 'XIRA3', desc: 'Search 30 reviews and original studies in seven fields, 2026 to 2029.', html: xira3 },
   { path: 'arcarupa/', title: 'ARCARUPA', desc: 'Ancestry-calibrated facial phenotyping for children with rare genetic disorders, and its Indonesian tier, ARCARUPA Nusantara.', html: arcarupa },
   { path: 'kuiperhealth/', title: 'Kuiper Health', desc: 'A concept for portable health records with patient-directed access by card or phone.', html: kuiper },
   { path: 'kuiperhealth/platform/', title: 'Kuiper Health platform', desc: 'How identity, permission, FHIR exchange and audit would fit together.', html: kuiperPlatform },
