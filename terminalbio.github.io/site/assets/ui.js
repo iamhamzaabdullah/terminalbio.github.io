@@ -1,0 +1,169 @@
+/* Interface behaviour. Every page reads fully without it: tabs show all their panels,
+   the study list is unfiltered, and links are plain links. */
+(() => {
+  const root = document.documentElement, $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+  const base = root.dataset.root || '', single = root.hasAttribute('data-single');
+  const slug = p => p.replace(/\/$/, '').replace(/\//g, '-') || 'home';
+  const url = p => { const [path, hash] = p.split('#'); return single ? '#' + slug(path) + (hash ? '--' + hash : '') : (base + path || './') + (hash ? '#' + hash : ''); };
+
+  /* Hero renders: cross-fade between scales, drift slightly with the pointer */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function show(hero, k) {
+    const all = $$('.pic > *', hero), next = all[k]; if (!next || next.classList.contains('on')) return;
+    const swap = () => all.forEach(x => { x.classList.toggle('on', x === next); if (x.pause) x === next && !calm.matches ? x.play().catch(() => {}) : x.pause(); });
+    if (next.dataset.src) { next.src = next.dataset.src; delete next.dataset.src; if (next.decode) return void next.decode().then(swap, swap); }
+    swap();
+  }
+  if (!calm.matches && matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => {
+    const h = e.target.closest && e.target.closest('.hero'), p = h && $('.pic', h); if (!p) return;
+    p.style.setProperty('--dx', (.5 - e.clientX / innerWidth) * 18 + 'px'); p.style.setProperty('--dy', (.5 - e.clientY / innerHeight) * 14 + 'px');
+  }, { passive: true });
+
+  /* Liquid edges: in Chromium, floating bars bend what passes beneath their rim. Elsewhere they stay frosted. */
+  const chromium = !!(navigator.userAgentData && navigator.userAgentData.brands.some(b => b.brand === 'Chromium')) && !matchMedia('(prefers-reduced-transparency: reduce)').matches;
+  let lid = 0;
+  function liquid(el) {
+    const w = el.offsetWidth, h = el.offsetHeight; if (!chromium || !w || el.dataset.lw === w + 'x' + h) return; el.dataset.lw = w + 'x' + h;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), im = x.createImageData(w, h), r = Math.min(h / 2, 31), band = 17;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const qx = Math.abs(i + .5 - w / 2) - w / 2 + r, qy = Math.abs(j + .5 - h / 2) - h / 2 + r, ax = Math.max(qx, 0), ay = Math.max(qy, 0), l = Math.hypot(ax, ay), d = r - l - Math.min(Math.max(qx, qy), 0);
+      let nx = 0, ny = 0; if (l > .001) { nx = ax / l; ny = ay / l; } else if (qx > qy) nx = 1; else ny = 1;
+      const k = Math.pow(Math.max(0, 1 - d / band), 2.2), o = (j * w + i) * 4;
+      im.data[o] = 128 - 127 * k * nx * Math.sign(i + .5 - w / 2); im.data[o + 1] = 128 - 127 * k * ny * Math.sign(j + .5 - h / 2); im.data[o + 2] = 128; im.data[o + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
+    const id = el.dataset.lid || (el.dataset.lid = 'liquid' + ++lid), old = document.getElementById(id); if (old) old.closest('svg').remove();
+    document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="b" in2="m" scale="58" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
+    el.style.backdropFilter = `url(#${id}) saturate(1.6)`;
+  }
+
+  /* Segmented controls and tab lists */
+  function thumb(list) {
+    const on = $('[aria-selected=true],[aria-pressed=true],[aria-current=page]', list);
+    list.style.setProperty('--on', on ? 1 : 0);
+    if (!on || !on.offsetWidth) return;
+    for (const [k, v] of [['--x', on.offsetLeft], ['--y', on.offsetTop], ['--w', on.offsetWidth], ['--h', on.offsetHeight]]) list.style.setProperty(k, v + 'px');
+  }
+  function reveal(list, b) { if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: b.offsetLeft - (list.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
+  function initTabs(scope) {
+    $$('[role=tablist]', scope).forEach(list => {
+      if (list.dataset.live) return; list.dataset.live = 1;
+      const tabs = $$('[role=tab]', list), panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+      const pick = (i, focus) => {
+        tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; });
+        panels.forEach((p, n) => { if (p) p.hidden = n !== i; });
+        thumb(list); reveal(list, tabs[i]);
+        if (list.dataset.field !== undefined) show(list.closest('.hero'), +tabs[i].dataset.scale);
+        if (focus) tabs[i].focus({ preventScroll: true });
+      };
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => pick(i));
+        t.addEventListener('keydown', e => {
+          const n = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+          if (n === undefined) return; e.preventDefault(); pick((n + tabs.length) % tabs.length, true);
+        });
+      });
+      pick(Math.max(0, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true')));
+    });
+  }
+
+  /* XIRA3 study finder */
+  function initStudies(scope) {
+    const box = $('[data-studies]', scope); if (!box || box.dataset.live) return; box.dataset.live = 1;
+    const input = $('input', box), chips = $$('[data-filter]', box), rows = $$('[data-type]', box), count = $('[data-count]', box), none = $('[data-none]', box), bar = $('.chips', box);
+    let type = 'all';
+    const run = () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+      rows.forEach(r => { const ok = (type === 'all' || r.dataset.type === type) && words.every(w => r.textContent.toLowerCase().includes(w)); r.hidden = !ok; n += ok; });
+      count.textContent = n === rows.length ? 'Showing all ' + n + ' planned studies' : 'Showing ' + n + ' of ' + rows.length + ' planned studies';
+      none.hidden = n > 0; thumb(bar);
+    };
+    chips.forEach(c => c.addEventListener('click', () => { type = c.dataset.filter; chips.forEach(o => o.setAttribute('aria-pressed', o === c)); run(); reveal(bar, c); }));
+    input.addEventListener('input', run);
+    $('[data-reset]', box).addEventListener('click', () => { input.value = ''; chips[0].click(); input.focus(); });
+    run();
+  }
+
+  /* Kuiper sharing sketch */
+  function initShare(scope) {
+    const box = $('[data-share]', scope); if (!box || box.dataset.live) return; box.dataset.live = 1;
+    const sws = $$('input[type=checkbox]', box), out = $('[data-sees]', box);
+    const run = () => {
+      const on = sws.filter(s => s.checked);
+      out.replaceChildren(...on.map(s => { const li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('span'); b.textContent = s.dataset.name; p.textContent = s.dataset.value; li.append(b, p); return li; }));
+      $('[data-empty]', box).hidden = on.length > 0;
+      const t = $('input[type=radio]:checked', box); $('[data-until]', box).textContent = on.length ? 'Access ends after ' + t.value : 'No access granted';
+    };
+    box.addEventListener('change', run); run();
+  }
+
+  /* Contact composer: builds an email draft, never claims to send it */
+  function initCompose(scope) {
+    const f = $('[data-compose]', scope); if (!f || f.dataset.live) return; f.dataset.live = 1;
+    const to = 'support@terminalbio.com', note = $('[role=status]', f);
+    const parts = () => { const d = new FormData(f); return { subject: d.get('topic') + (d.get('org') ? ', ' + d.get('org') : ''), body: (d.get('question') || '').trim() + (d.get('name') ? '\n\n' + d.get('name') : '') }; };
+    f.addEventListener('submit', e => {
+      e.preventDefault(); const p = parts(); if (!p.body) { note.textContent = 'Write your question first.'; f.question.focus(); return; }
+      location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(p.subject) + '&body=' + encodeURIComponent(p.body);
+      note.textContent = 'Your email app should open with this draft. If it does not, copy the message and send it to ' + to + '.';
+    });
+    $('[data-copy]', f).addEventListener('click', async () => {
+      const p = parts(); if (!p.body) { note.textContent = 'Write your question first.'; f.question.focus(); return; }
+      try { await navigator.clipboard.writeText('To: ' + to + '\nSubject: ' + p.subject + '\n\n' + p.body); note.textContent = 'Message copied. Send it to ' + to + '.'; }
+      catch { note.textContent = 'Copying is blocked here. Send your message to ' + to + '.'; }
+    });
+  }
+
+  /* Sheets: menu and search */
+  function sheet(id) {
+    const d = document.getElementById(id); if (!d) return null;
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close],a')) d.close(); });
+    $$('[data-open="' + id + '"]').forEach(b => b.addEventListener('click', () => d.showModal()));
+    return d;
+  }
+  sheet('menu'); const finder = sheet('search');
+  if (finder) {
+    const input = $('input', finder), list = $('[data-results]', finder), all = window.TB_INDEX || [];
+    const start = ['biocompute/', 'models/', 'platform/', 'xira40/', 'xira3/', 'kuiperhealth/', 'contact/'];
+    const run = () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const score = e => words.reduce((n, w) => n + (e.t.toLowerCase().includes(w) ? 3 : 0) + (e.t.toLowerCase().startsWith(w) ? 2 : 0), 0) + (e.k === 'Page' ? 1 : 0);
+      const hits = words.length ? all.filter(e => words.every(w => (e.t + ' ' + e.d + ' ' + e.k).toLowerCase().includes(w))).sort((a, b) => score(b) - score(a)).slice(0, 12) : start.map(p => all.find(e => e.p === p)).filter(Boolean);
+      list.replaceChildren(...hits.map(e => {
+        const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span'), k = document.createElement('small');
+        a.href = url(e.p); b.textContent = e.t; s.textContent = e.d; k.textContent = e.k; a.append(b, k, s); li.append(a); return li;
+      }));
+      $('[data-nothing]', finder).hidden = hits.length > 0;
+    };
+    input.addEventListener('input', run);
+    finder.addEventListener('close', () => { input.value = ''; });
+    $$('[data-open=search]').forEach(b => b.addEventListener('click', run));
+    list.addEventListener('keydown', e => { const a = $$('a', list), i = a.indexOf(document.activeElement), n = { ArrowDown: i + 1, ArrowUp: i - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); (a[n] || input).focus(); });
+    input.addEventListener('keydown', e => { const a = $('a', list); if (e.key === 'ArrowDown' && a) { e.preventDefault(); a.focus(); } if (e.key === 'Enter' && a) { e.preventDefault(); a.click(); } });
+    addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!finder.open) { finder.showModal(); run(); } } });
+  }
+
+  function boot(main) {
+    initTabs(main); initStudies(main); initShare(main); initCompose(main);
+    const v = $('.pic video.on', main); if (v) calm.matches ? v.pause() : v.play().catch(() => {});
+    requestAnimationFrame(() => { $$('.seg,.chips').forEach(thumb); $$('[data-liquid]').forEach(liquid); });
+  }
+  addEventListener('resize', () => { $$('.seg,.chips').forEach(thumb); $$('[data-liquid]').forEach(liquid); });
+  document.fonts && document.fonts.ready.then(() => $$('.seg,.chips').forEach(thumb));
+
+  if (single) {
+    const mains = $$('main[data-page]');
+    const go = first => {
+      const [name, at] = location.hash.slice(1).split('--'), m = mains.find(x => x.dataset.page === name) || mains[0];
+      mains.forEach(x => { x.hidden = x !== m; });
+      const area = m.dataset.area;
+      $$('.topnav a,.tabbar a').forEach(a => { if (a.getAttribute('href') === '#' + area) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      if (!first || at) scrollTo({ top: 0, behavior: 'instant' });
+      boot(m);
+      const el = at && $('#' + CSS.escape(at), m); if (el) el.scrollIntoView();
+      else if (!first) { const h = $('h1', m); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    };
+    addEventListener('hashchange', () => { if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => go()); else go(); });
+    go(true);
+  } else boot($('main'));
+})();

@@ -1,0 +1,15 @@
+{
+  "name": "terminalbio",
+  "version": "4.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "npm run build && node scripts/check.mjs",
+    "test": "node --test scripts/blog.test.mjs",
+    "start": "npm run build && npx --yes serve dist"
+  },
+  "dependencies": {
+    "marked": "18.1.1",
+    "sanitize-html": "2.18.1"
+  }
+}
