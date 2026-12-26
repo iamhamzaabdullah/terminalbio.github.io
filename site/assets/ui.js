@@ -67,23 +67,39 @@
     });
   }
 
-  /* XIRA3 study finder */
+  /* XIRA3 study finder: search, field and type work together */
   function initStudies(scope) {
     const box = $('[data-studies]', scope); if (!box || box.dataset.live) return; box.dataset.live = 1;
-    const input = $('input', box), chips = $$('[data-filter]', box), topics = $$('[data-topic]', box), groups = $$('[data-group]', box), rows = $$('[data-type]', box), count = $('[data-count]', box), none = $('[data-none]', box), bars = $$('.chips', box);
-    let type = 'all', topic = 'all';
-    const run = () => {
-      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
-      rows.forEach(r => { const ok = (type === 'all' || r.dataset.type === type) && (topic === 'all' || r.closest('[data-group]').dataset.group === topic) && words.every(w => (r.textContent + ' ' + $('h3', r.closest('[data-group]')).textContent).toLowerCase().includes(w)); r.hidden = !ok; n += ok; });
+    const bar = $('.find', box), input = $('input', box), types = $('[data-types]', box), topics = $('[data-topics]', box), picks = $$('[data-topic]', box), groups = $$('[data-group]', box), rows = $$('[data-type]', box), count = $('[data-count]', box), none = $('[data-none]', box), clear = $('[data-reset]', box);
+    const group = r => r.closest('[data-group]'), text = new Map(rows.map(r => [r, (r.textContent + ' ' + $('h3', group(r)).textContent).toLowerCase()]));
+    let topic = 'all';
+    const run = moved => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean), hits = { all: 0 }; let n = 0;
+      rows.forEach(r => {
+        const k = group(r).dataset.group, ok = (types.value === 'all' || r.dataset.type === types.value) && words.every(w => text.get(r).includes(w)), on = ok && (topic === 'all' || k === topic);
+        if (ok) { hits.all++; hits[k] = (hits[k] || 0) + 1; } r.hidden = !on; n += on;
+      });
       groups.forEach(g => { g.hidden = !$('[data-type]:not([hidden])', g); });
-      count.textContent = n === rows.length ? 'Showing all ' + n + ' studies' : 'Showing ' + n + ' of ' + rows.length + ' studies';
-      none.hidden = n > 0; bars.forEach(thumb);
+      picks.forEach(b => { const v = hits[b.dataset.topic] || 0; $('i', b).textContent = v; b.classList.toggle('empty', !v); b.setAttribute('aria-pressed', b.dataset.topic === topic); });
+      topics.value = topic; clear.hidden = topic === 'all' && types.value === 'all' && !words.length;
+      count.textContent = n === rows.length ? 'Showing all ' + n + ' studies' : 'Showing ' + n + ' of ' + rows.length + ' studies'; none.hidden = n > 0;
+      // If the results moved out of sight, return to the top of the list.
+      const first = groups.find(g => !g.hidden); groups.forEach(g => g.classList.toggle('first', g === first));
+      if (moved && (first || none).getBoundingClientRect().top < bar.getBoundingClientRect().bottom) { bar.style.position = 'static'; const top = bar.getBoundingClientRect().top; bar.style.position = ''; scrollBy({ top: top - 88, behavior: 'instant' }); }
     };
-    chips.forEach(c => c.addEventListener('click', () => { type = c.dataset.filter; chips.forEach(o => o.setAttribute('aria-pressed', o === c)); run(); reveal(c.parentElement, c); }));
-    topics.forEach(c => c.addEventListener('click', () => { topic = c.dataset.topic; topics.forEach(o => o.setAttribute('aria-pressed', o === c)); run(); reveal(c.parentElement, c); }));
-    input.addEventListener('input', run);
-    $('[data-reset]', box).addEventListener('click', () => { input.value = ''; topics[0].click(); chips[0].click(); input.focus(); });
+    const pick = k => { topic = k; run(true); };
+    box.pick = pick;
+    picks.forEach(b => b.addEventListener('click', () => pick(b.dataset.topic === topic ? 'all' : b.dataset.topic)));
+    topics.addEventListener('change', () => pick(topics.value)); types.addEventListener('change', () => run(true)); input.addEventListener('input', () => run(true));
+    clear.addEventListener('click', () => { input.value = ''; types.value = 'all'; pick('all'); input.focus({ preventScroll: true }); });
     run();
+  }
+  /* A link to a field selects it. A link to one study opens it. */
+  function arrive(el) {
+    const box = el.closest('[data-studies]');
+    if (box && el.dataset.group) { box.pick(el.dataset.group); return box.scrollIntoView(); }
+    if (el.tagName === 'DETAILS') { if (box) box.pick('all'); el.open = true; }
+    el.scrollIntoView();
   }
 
   /* Kuiper sharing sketch */
@@ -162,14 +178,14 @@
       $$('.topnav a,.tabbar a').forEach(a => { if (a.getAttribute('href') === '#' + area) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       if (!first || at) scrollTo({ top: 0, behavior: 'instant' });
       boot(m);
-      const el = at && $('#' + CSS.escape(at), m); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView(); }
+      const el = at && $('#' + CSS.escape(at), m); if (el) arrive(el);
       else if (!first) { const h = $('h1', m); h.tabIndex = -1; h.focus({ preventScroll: true }); }
     };
     addEventListener('hashchange', () => { if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => go()); else go(); });
     go(true);
   } else {
     boot($('main'));
-    const open = () => { const el = location.hash && document.getElementById(location.hash.slice(1)); if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); } };
+    const open = () => { const el = location.hash && document.getElementById(location.hash.slice(1)); if (el && el.closest('[data-studies]')) arrive(el); };
     addEventListener('hashchange', open); open();
   }
 })();
