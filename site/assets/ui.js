@@ -75,7 +75,7 @@
     const run = () => {
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
       rows.forEach(r => { const ok = (type === 'all' || r.dataset.type === type) && words.every(w => r.textContent.toLowerCase().includes(w)); r.hidden = !ok; n += ok; });
-      count.textContent = n === rows.length ? 'Showing all ' + n + ' planned studies' : 'Showing ' + n + ' of ' + rows.length + ' planned studies';
+      count.textContent = n === rows.length ? 'Showing all ' + n + ' studies' : 'Showing ' + n + ' of ' + rows.length + ' studies';
       none.hidden = n > 0; thumb(bar);
     };
     chips.forEach(c => c.addEventListener('click', () => { type = c.dataset.filter; chips.forEach(o => o.setAttribute('aria-pressed', o === c)); run(); reveal(bar, c); }));

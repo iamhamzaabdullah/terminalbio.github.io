@@ -15,3 +15,11 @@ r h-bind 6 1760 1000 2 .98 .42 .20 .1 .55 0
 r h-rna 7 1760 1000 2 1.0 .42 .20 .2 .3 0
 r h-circuit 9 1760 1000 2 .98 .42 .16 .5 .4 0
 r h-patient 3 1760 1000 2 1.10 .82 -.10 0 .5 0
+# ARCARUPA head: form 11, last argument picks the tinted region (0 none, 1 to 5)
+rf(){ n=$1; shift; ./g 11 1760 1000 3 "$1" "$2" "$3" 0 "$4" 0 0 1 96 "$5" | ffmpeg -y -f rawvideo -pix_fmt rgb24 -s 1760x1000 -i - $n.png; }
+rf h-face 1.20 .80 .0 -.42 0
+rf face-frontonasal .98 .42 .30 -.42 1
+rf face-periocular .98 .42 .30 -.42 2
+rf face-maxillary .98 .42 .30 -.42 3
+rf face-mandibular .98 .42 .30 -.42 4
+rf face-otic .98 .42 .30 -1.0 5

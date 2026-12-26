@@ -81,6 +81,20 @@
  },
  {
   "type": "original",
+  "title": "ARCARUPA: ancestry-calibrated facial phenotyping for rare genetic disorders",
+  "text": "Measure how a child's face differs from healthy peers of the same ancestry, and test whether the pattern fits a candidate gene.",
+  "link": "arcarupa/",
+  "state": "programme"
+ },
+ {
+  "type": "original",
+  "title": "ARCARUPA Nusantara: the Indonesian tier",
+  "text": "Build the first normative facial growth atlas for Indonesian children, and test ISRA against GestaltMatcher on the same photographs.",
+  "link": "arcarupa/#nusantara",
+  "state": "in development"
+ },
+ {
+  "type": "original",
   "title": "Prioritizing NTRK1/CIPA splice-switching ASO binding sites",
   "text": "Evaluate sequence-context and transcript features to guide candidate prioritization."
  },

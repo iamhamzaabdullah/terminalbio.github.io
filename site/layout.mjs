@@ -23,7 +23,7 @@ const ICONS = {
   wave: '<path d="M6 9.500a4 4 0 0 1 0 5m3.500-7.500a8 8 0 0 1 0 10M13 4.500a12 12 0 0 1 0 15"/>',
 };
 export const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
-const MARK = '<svg viewBox="2 4 68 72" aria-hidden="true"><g><path d="M7 12h18v17h17v18H25v21H7V47h18V29H7z"/><path fill-rule="evenodd" d="M39 9h17v26h8a17 17 0 0 1 0 34H39V9Zm17 42v1h8a4 4 0 0 0 0-8h-8v7Z"/></g></svg>';
+const MARK = '<svg viewBox="6 8 76 62" aria-hidden="true"><g><path d="M7 12h18v17h17v18H25v21H7V47h18V29H7z"/><path fill-rule="evenodd" d="M39 9h17v26h8a17 17 0 0 1 0 34H39V9Zm17 42v1h8a4 4 0 0 0 0-8h-8v7Z"/></g></svg>';
 export const logo = `<a class="logo" href="@" aria-label="terminalbio home">${MARK}terminalbio</a>`;
 
 export const NAV = [['biocompute/', 'Biocompute'], ['kuiperhealth/', 'Kuiper Health'], ['applications/', 'Applications'], ['research/', 'Research'], ['blog/', 'Blog'], ['about/', 'About']];
@@ -31,7 +31,7 @@ const TABS = [['', 'Home', 'home'], ['biocompute/', 'Compute', 'chip'], ['resear
 const MENU = [['', 'Home', 'home'], ['biocompute/', 'Biocompute', 'chip'], ['platform/', 'Platform', 'layers'], ['models/', 'Models', 'grid'], ['applications/', 'Applications', 'drag'], ['kuiperhealth/', 'Kuiper Health', 'person'], ['research/', 'Research', 'flask'], ['xira40/', 'XIRA 2040', 'time'], ['xira3/', 'XIRA3', 'layers'], ['blog/', 'Blog', 'pen'], ['about/', 'About', 'person'], ['contact/', 'Contact', 'mail']];
 
 // Which nav item a page belongs to
-const area = p => p.startsWith('kuiperhealth/') ? 'kuiperhealth/' : p.startsWith('blog/') ? 'blog/' : ['xira3/', 'xira40/'].includes(p) ? 'research/' : ['platform/', 'models/'].includes(p) ? 'biocompute/' : p;
+const area = p => p.startsWith('kuiperhealth/') ? 'kuiperhealth/' : p.startsWith('blog/') ? 'blog/' : ['xira3/', 'xira40/', 'arcarupa/'].includes(p) ? 'research/' : ['platform/', 'models/'].includes(p) ? 'biocompute/' : p;
 const links = (list, at, icon) => list.map(([p, t, i]) => `<a href="@${p}"${p === at ? ' aria-current="page"' : ''}>${icon ? ic(i) : ''}${icon ? `<span>${t}</span>` : t}</a>`).join('');
 
 export const shell = at => ({
@@ -48,7 +48,7 @@ export const shell = at => ({
 
 export const mainTag = (p, single) => `<main id="${single ? 'main-' + slug(p.path) : 'main'}" data-page="${slug(p.path)}" data-area="${slug(area(p.path))}"${single && p.path ? ' hidden' : ''}>${p.html}</main>`;
 
-const FAV = '<link rel="icon" type="image/svg+xml" href="~favicon.svg">';
+const FAV = '<link rel="icon" href="~favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="~favicon.svg"><link rel="apple-touch-icon" href="~apple-touch-icon.png">';
 // Multi-page output: relative links, so it works at a domain root, a project path or from a folder.
 export function renderPage(p) {
   const root = p.absolute ? '/' : '../'.repeat(p.path.split('/').filter(Boolean).length);

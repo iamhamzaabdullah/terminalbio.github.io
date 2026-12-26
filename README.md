@@ -8,7 +8,7 @@ Static site for terminalbio.com: a quiet, bright interface in iOS-style glass, w
     npm start        # builds dist/ and serves it
 
 - `npm run build` writes the site to `dist/`
-- `npm run check` builds, then checks every link, asset, anchor and id, and the 26 XIRA3 studies
+- `npm run check` builds, then checks every link, asset, anchor and id, and the 28 XIRA3 studies
 - `npm test` checks blog publishing
 
 Pushing to `main` deploys `dist/` through `.github/workflows/deploy-pages.yml`. `CNAME` keeps terminalbio.com.
@@ -18,7 +18,7 @@ Pushing to `main` deploys `dist/` through `.github/workflows/deploy-pages.yml`. 
 | Path | What it holds |
 | --- | --- |
 | `site/pages.mjs` | All page copy |
-| `site/studies.json` | The 26 XIRA3 studies |
+| `site/studies.json` | The 28 XIRA3 studies |
 | `site/layout.mjs` | Header, tab bar, footer, icons and reusable blocks |
 | `site/assets/glass.css` | The whole design system, in one file |
 | `site/assets/h-*.webp`, `m-*.webp`, `h-molecule.mp4` | Glass renders and the hero loop |

@@ -18,6 +18,6 @@ for(const f of files){
  }
 }
 const x=await readFile(resolve(out,'xira3/index.html'),'utf8');
-for(const [c,n] of Object.entries({systematic:6,scoping:6,meta:4,original:10}))if([...x.matchAll(new RegExp('data-type="'+c+'"','g'))].length!==n)bad.push('Unexpected XIRA3 count: '+c);
+for(const [c,n] of Object.entries({systematic:6,scoping:6,meta:4,original:12}))if([...x.matchAll(new RegExp('data-type="'+c+'"','g'))].length!==n)bad.push('Unexpected XIRA3 count: '+c);
 if(bad.length){console.error(bad.join('\n'));process.exit(1);}
-console.log(`PASS: ${files.length} pages, ${refs} local references, and all 26 XIRA3 studies.`);
+console.log(`PASS: ${files.length} pages, ${refs} local references, and all 28 XIRA3 studies.`);
