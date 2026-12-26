@@ -1,19 +1,341 @@
-(()=>{'use strict';let people=[],relationships=[],selected=null,dirty=false,record={author:'',date:'',source:''};const clinicalFields=['condition','age','diagnosis','testResults','ancestry','pregnancy','source','sexAtBirth','genderIdentity','parentageContext','twinContext','parentageType','twinType','twinGroup','pregnancyOutcome','layoutOffset','conditionCategory','cancerSite','diagnosisAge','geneVariant','otherConditions','parent1Role','parent2Role','gestationalParent','additionalCondition','additionalStatus','condition3','condition3Status','condition4','condition4Status','familyHistory','adoptiveParent1','adoptiveParent2'];const $=id=>document.getElementById(id),form=$('form'),svg=$('map');const ns='http://www.w3.org/2000/svg';const node=(tag,attrs={})=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};const el=(tag,text,attrs={})=>{const e=node(tag,attrs);e.textContent=text;return e};const get=id=>people.find(p=>p.id===id);function depth(p,seen=new Set()){if(seen.has(p.id))return 0;seen.add(p.id);return Math.max(0,...[p.parent1,p.parent2].map(id=>{const q=get(id);return q?1+depth(q,new Set(seen)):0}))}function cycle(id,parent){let stack=[parent],seen=new Set();while(stack.length){let v=stack.pop();if(v===id)return true;if(!v||seen.has(v))continue;seen.add(v);let p=get(v);if(p)stack.push(p.parent1,p.parent2)}return false}function validateImport(data){if(data.format!=='geno-pedigree'||![1,2].includes(data.version)||!Array.isArray(data.people))throw Error('Invalid file');const ids=new Set();for(const p of data.people){if(!p||typeof p.id!=='string'||!p.id||typeof p.name!=='string'||ids.has(p.id))throw Error('Invalid person');ids.add(p.id)}const byId=new Map(data.people.map(p=>[p.id,p]));function level(id,path=new Set()){if(path.has(id))throw Error('Circular parent links');const p=byId.get(id);if(!p)throw Error('Missing parent');const next=new Set(path);next.add(id);const parents=[p.parent1,p.parent2].filter(Boolean);if(new Set(parents).size!==parents.length)throw Error('Duplicate parent');return parents.length?1+Math.max(...parents.map(x=>level(x,next))):0}for(const id of ids)if(level(id)>4)throw Error('More than five generations');if(data.relationships!==undefined&&!Array.isArray(data.relationships))throw Error('Invalid relationships');for(const r of data.relationships||[])if(!r||!ids.has(r.a)||!ids.has(r.b)||r.a===r.b||!['unspecified','married','not-married','separated','divorced'].includes(r.status)||level(r.a)!==level(r.b))throw Error('Invalid relationship');return data}window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});function askPassphrase(mode){return new Promise(resolve=>{const dialog=$('security-dialog'),password=$('security-password'),confirmation=$('security-confirm');$('security-title').textContent=mode==='save'?'Protect your backup':'Open encrypted backup';$('security-help').textContent=mode==='save'?'Use a passphrase of at least 12 characters. If lost, it cannot be recovered. PDF exports are not encrypted.':'Enter the passphrase used to encrypt this backup.';$('confirm-label').hidden=mode!=='save';confirmation.required=mode==='save';password.minLength=mode==='save'?12:1;password.value='';confirmation.value='';$('security-error').textContent='';const submit=$('security-submit');const check=e=>{if(mode==='save'&&password.value!==confirmation.value){e.preventDefault();$('security-error').textContent='Passphrases do not match.'}};submit.addEventListener('click',check);dialog.addEventListener('close',()=>{submit.removeEventListener('click',check);const result=dialog.returnValue==='confirm'?password.value:null;password.value='';confirmation.value='';resolve(result)},{once:true});dialog.showModal()})}const workspace=document.querySelector('.workspace'),canvas=document.querySelector('.canvas');
-function showView(view){const person=view==='people',details=view==='details',resetPeople=person&&$('people-panel').hidden,resetDetails=details&&$('details-panel').hidden;workspace.dataset.view=view;$('people-panel').hidden=!person;$('details-panel').hidden=!details;if(resetPeople)$('people-panel').scrollTop=0;if(resetDetails)$('details-panel').scrollTop=0;$('open-people').setAttribute('aria-expanded',String(person));$('open-details').setAttribute('aria-expanded',String(details));workspace.dataset.view=view}
-$('open-people').onclick=()=>showView($('people-panel').hidden?'people':'map');$('open-details').onclick=()=>showView($('details-panel').hidden?'details':'map');
-document.querySelectorAll('.drawer-close').forEach(b=>b.addEventListener('click',()=>{const back=b.closest('#people-panel')?$('open-people'):$('open-details');showView('map');back.focus()}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('people-panel').hidden||!$('details-panel').hidden)){showView('map');canvas.focus()}});
-let zoom=1,panX=0,panY=0,drag=null;
-function applyZoom(){svg.style.transform='translate('+panX+'px, '+panY+'px) scale('+zoom+')';$('zoom-reset').textContent=Math.round(zoom*100)+'%';$('zoom-reset').setAttribute('aria-label','Reset zoom; current zoom '+Math.round(zoom*100)+' percent');$('zoom-out').disabled=zoom<=.5;$('zoom-in').disabled=zoom>=4}
-$('zoom-in').onclick=()=>{zoom=Math.min(4,Math.round((zoom+.25)*100)/100);applyZoom()};
-$('zoom-out').onclick=()=>{zoom=Math.max(.5,Math.round((zoom-.25)*100)/100);applyZoom()};
-$('zoom-reset').onclick=()=>{zoom=1;panX=0;panY=0;applyZoom()};
-canvas.addEventListener('pointerdown',e=>{if(!$('people-panel').hidden||!$('details-panel').hidden)showView('map');if(e.button!==0||e.target.closest('[role=button]'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:panX,py:panY};canvas.setPointerCapture(e.pointerId);canvas.classList.add('is-panning')});
-canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;panX=drag.px+e.clientX-drag.x;panY=drag.py+e.clientY-drag.y;applyZoom()});
-function stopPan(e){if(drag&&drag.id===e.pointerId){drag=null;canvas.classList.remove('is-panning')}}
-canvas.addEventListener('pointerup',stopPan);canvas.addEventListener('pointercancel',stopPan);
-canvas.addEventListener('keydown',e=>{if(e.target!==canvas)return;const offsets={ArrowLeft:[30,0],ArrowRight:[-30,0],ArrowUp:[0,30],ArrowDown:[0,-30]};if(offsets[e.key]){e.preventDefault();panX+=offsets[e.key][0];panY+=offsets[e.key][1];applyZoom()}});
-showView('map');applyZoom();function updateReview(){const result=window.genoReview(people,relationships,record);$('review-summary').replaceChildren(...result.summary.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));const findings=result.notes.length?result.notes:['No automated flags. This does not confirm that the pedigree is complete or correct.'];$('review-findings').replaceChildren(...findings.map(t=>{const li=document.createElement('li');li.textContent=t;return li}))}function refresh(){const active=get(selected);$('count').textContent=people.length+' '+(people.length===1?'person':'people');$('people').replaceChildren();people.forEach(p=>{let b=document.createElement('button');b.className='person'+(p.id===selected?' active':'');let icon=document.createElement('i');icon.textContent=p.sex==='male'?'□':p.sex==='female'?'○':'◇';let label=document.createElement('span');label.textContent=p.name||'Unnamed person';b.append(icon,label);b.onclick=()=>{selected=p.id;refresh();showView('details')};$('people').append(b)});$('empty').hidden=!!active;form.hidden=!active;if(active){for(const k of ['name','sex','iscn','notes',...clinicalFields])form.elements[k].value=active[k]||'';form.elements.affectedStatus.value=active.affectedStatus||(active.affected?'affected':'unknown');for(const k of ['deceased','proband'])form.elements[k].checked=!!active[k];for(const k of ['parent1','parent2','adoptiveParent1','adoptiveParent2','gestationalParent']){let s=form.elements[k];s.replaceChildren(new Option('Not recorded',''));people.filter(p=>p.id!==active.id&&!cycle(active.id,p.id)).forEach(p=>s.add(new Option(p.name||'Unnamed person',p.id)));s.value=active[k]||''}}const partner=$('partner'),previous=partner.value;partner.replaceChildren(new Option('Select a partner',''));people.filter(p=>active&&p.id!==active.id).forEach(p=>partner.add(new Option(p.name||'Unnamed person',p.id)));partner.value=previous;updateRelationshipStatus();$('relationships').replaceChildren();if(!relationships.length){const p=document.createElement('p');p.textContent='No couples added yet.';$('relationships').append(p)}relationships.forEach(r=>{const button=document.createElement('button');button.type='button';button.className='relationship-item';button.textContent=(get(r.a)?.name||'Unknown')+' + '+(get(r.b)?.name||'Unknown')+' · '+r.status.replaceAll('-',' ');button.onclick=()=>{selected=r.a;refresh();$('partner').value=r.b;updateRelationshipStatus();showView('details');document.querySelector('.couple-fields').scrollIntoView({block:'nearest'})};$('relationships').append(button)});draw()}
-function updateRelationshipStatus(){const r=relationships.find(r=>(r.a===selected&&r.b===$('partner').value)||(r.b===selected&&r.a===$('partner').value));$('relationship-status').value=r?.status||'unspecified';$('relationship-consanguinity').checked=!!r?.consanguinity}$('partner').onchange=updateRelationshipStatus;
-function draw(){updateReview();const conditionEntries=people.filter(p=>genoConditions.additional(p).length);$('condition-key').hidden=!conditionEntries.length;$('condition-key-list').replaceChildren(...conditionEntries.map(p=>{const li=document.createElement('li');li.textContent=genoConditions.label(p);return li}));svg.replaceChildren();$('diagram-warning').hidden=true;$('diagram-warning').textContent='';if(!people.length){svg.setAttribute('viewBox','0 0 800 450');svg.append(el('text','Your family map will appear here',{x:400,y:225,'text-anchor':'middle',fill:'#718b87','font-size':18}));return}let rows={};people.forEach(p=>{let d=depth(p);(rows[d]??=[]).push(p)});let max=Math.max(...Object.values(rows).map(r=>r.length)),w=Math.max(800,max*155),baseH=Math.max(230,Object.keys(rows).length*160+70),legendLines=conditionEntries.flatMap(p=>genoConditions.wrap(genoConditions.label(p))),h=baseH+(legendLines.length?45+legendLines.length*20:0),pos={};svg.setAttribute('viewBox',`0 0 ${w} ${h}`);const defs=node('defs'),pattern=node('pattern',{id:'geno-carrier-hatch',patternUnits:'userSpaceOnUse',width:6,height:6}),bg=node('rect',{width:6,height:6,fill:'white'}),stripe=node('path',{d:'M -1 1 L 1 -1 M 0 6 L 6 0 M 5 7 L 7 5',stroke:'#675497','stroke-width':1.5});pattern.append(bg,stripe);defs.append(pattern);svg.append(defs);Object.entries(rows).forEach(([d,row])=>row.forEach((p,i)=>{pos[p.id]={x:Math.max(55,Math.min(w-55,w*(i+1)/(row.length+1)+(Number(p.layoutOffset)||0))),y:80+Number(d)*160}}));if(legendLines.length){const key=node('g',{class:'condition-svg-key'});key.append(el('text','Condition key: sections from left in listed order; hatching = reported carrier',{x:40,y:baseH+18,fill:'#344a50','font-size':12,'font-weight':700}));legendLines.forEach((t,i)=>key.append(el('text',t,{x:40,y:baseH+38+i*20,fill:'#344a50','font-size':12})));svg.append(key)}Object.entries(rows).forEach(([d])=>svg.append(el('text',['I','II','III','IV','V'][Number(d)]||String(Number(d)+1),{x:18,y:80+Number(d)*160,class:'generation-label'})));let groups=new Map();for(const p of people){let ids=[p.parent1,p.parent2].filter(x=>pos[x]).sort();if(ids.length){let key=ids.join('|');if(!groups.has(key))groups.set(key,{ids,children:[]});groups.get(key).children.push(p)}}let conflicts=[];for(let i=0;i<people.length;i++)for(let j=i+1;j<people.length;j++){const a=pos[people[i].id],b=pos[people[j].id];if(a.y===b.y&&Math.abs(a.x-b.x)<70)conflicts.push('Person symbols or their labels may overlap. Adjust their positions and review the diagram.')}const pairs=[...relationships.map(r=>[r.a,r.b]),...Array.from(groups.values()).filter(g=>g.ids.length===2).map(g=>g.ids)];for(const [a,b] of pairs){if(!pos[a]||!pos[b])continue;let x1=pos[a].x,x2=pos[b].x;if(people.some(p=>p.id!==a&&p.id!==b&&pos[p.id].y===pos[a].y&&pos[p.id].x>Math.min(x1,x2)&&pos[p.id].x<Math.max(x1,x2)))conflicts.push('A relationship line crosses another person.');if(pos[a].y!==pos[b].y)conflicts.push('Parents are drawn on different generation levels.')}if(people.some(p=>p.parentageType==='donor-conception'||p.parentageType==='assisted-reproduction'||p.parent1Role==='donor'||p.parent2Role==='donor'||p.gestationalParent))conflicts.push('Assisted-reproduction links use explicit role labels; inspect every line and source against professional guidance.');if(people.some(p=>p.affectedStatus==='affected'&&!p.condition?.trim()))conflicts.push('Some affected people do not have a recorded condition.');if(conflicts.length){$('diagram-warning').textContent=[...new Set(conflicts)].join(' ')+' Review the relationship details and map before use.';$('diagram-warning').hidden=false}let line=(x1,y1,x2,y2)=>svg.append(node('line',{x1,y1,x2,y2,stroke:'#55716d','stroke-width':2}));relationships.forEach(r=>{const a=pos[r.a],b=pos[r.b];if(!a||!b)return;const pair=groups.get([r.a,r.b].sort().join('|'));const shared=!!pair&&!pair.children.some(c=>c.parentageType==='donor-conception'||c.parentageType==='assisted-reproduction'||c.parent1Role==='donor'||c.parent2Role==='donor'||c.gestationalParent);if(!shared){line(a.x,a.y,b.x,b.y);if(r.consanguinity)line(a.x,a.y+6,b.x,b.y+6);}svg.append(el('text',(r.status.replaceAll('-',' ')+(r.consanguinity?' · consanguinity reported':'')),{x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-10,'text-anchor':'middle',fill:'#526f6a','font-size':10}))});groups.forEach(({ids,children})=>{const assisted=children.some(c=>c.parentageType==='donor-conception'||c.parentageType==='assisted-reproduction'||c.parent1Role==='donor'||c.parent2Role==='donor'||c.gestationalParent);if(assisted){children.forEach(child=>{const end=pos[child.id],links=[{id:child.parent1,role:child.parent1Role==='donor'?'Donor':'Genetic'},{id:child.parent2,role:child.parent2Role==='donor'?'Donor':'Genetic'}];if(child.gestationalParent){const existing=links.find(link=>link.id===child.gestationalParent);if(existing)existing.role+=' + gestational';else links.push({id:child.gestationalParent,role:'Gestational'})}links.filter(link=>link.id&&pos[link.id]&&pos[link.id].y<end.y).forEach((link,index)=>{const from=pos[link.id],lane=end.y-48-index*12,direction=end.x>=from.x?1:-1,port=from.x+direction*24,corridor=from.x+direction*55,route=[{x:port,y:from.y},{x:corridor,y:from.y},{x:corridor,y:lane},{x:end.x,y:lane},{x:end.x,y:end.y-24}];if(genoRouting.crossesPerson(route,pos,[link.id,child.id])){const warning=$('diagram-warning'),notice='An assisted-reproduction line crosses another person; adjust positions and verify the diagram.';if(!warning.textContent.includes(notice))warning.textContent+=' '+notice;warning.hidden=false}svg.append(node('path',{d:`M ${port} ${from.y} L ${corridor} ${from.y} L ${corridor} ${lane} L ${end.x} ${lane} L ${end.x} ${end.y-24}`,fill:'none',stroke:'#55716d','stroke-width':2}));svg.append(el('text',link.role,{x:from.x+26,y:from.y-30,fill:'#785d54','font-size':10}))})});return}let a=pos[ids[0]],b=pos[ids[1]],mid=b?(a.x+b.x)/2:a.x,base=Math.max(a.y,b?.y||0)+35;if(b){line(a.x,a.y,b.x,b.y);if(relationships.some(r=>r.consanguinity&&((r.a===ids[0]&&r.b===ids[1])||(r.a===ids[1]&&r.b===ids[0]))))line(a.x,a.y+6,b.x,b.y+6);}line(mid,b?(a.y+b.y)/2:a.y+20,mid,base);let xs=children.map(c=>pos[c.id].x),branch=Math.min(...children.map(c=>pos[c.id].y))-45;line(mid,base,mid,branch);line(Math.min(mid,...xs),branch,Math.max(mid,...xs),branch);const twinGroups=new Map();for(const c of children){const key=(c.twinGroup||'').trim();if(key){if(!twinGroups.has(key))twinGroups.set(key,[]);twinGroups.get(key).push(c)}}const drawn=new Set();for(const twins of twinGroups.values()){if(twins.length!==2||!twins.every(t=>t.twinType))continue;const [t1,t2]=twins,q1=pos[t1.id],q2=pos[t2.id],junction=(q1.x+q2.x)/2,jy=branch+20;line(junction,branch,junction,jy);line(junction,jy,q1.x,q1.y-20);line(junction,jy,q2.x,q2.y-20);if(t1.twinType==='identical'&&t2.twinType==='identical'){const frac=.55;line(junction+(q1.x-junction)*frac,jy+(q1.y-20-jy)*frac,junction+(q2.x-junction)*frac,jy+(q2.y-20-jy)*frac)}drawn.add(t1.id);drawn.add(t2.id)}children.filter(c=>!drawn.has(c.id)).forEach(c=>line(pos[c.id].x,branch,pos[c.id].x,pos[c.id].y-20))});for(const child of people){for(const id of [child.adoptiveParent1,child.adoptiveParent2].filter(Boolean)){const a=pos[id],b=pos[child.id];if(a&&b&&a.y<b.y){svg.append(node('line',{x1:a.x,y1:a.y+22,x2:b.x,y2:b.y-24,stroke:'#805e58','stroke-width':2,'stroke-dasharray':'5 5'}))}}}for(const p of people){let {x,y}=pos[p.id],g=node('g',{tabindex:0,role:'button','aria-label':p.name||'Unnamed person',style:'cursor:pointer'});let attrs={fill:(p.affectedStatus==='affected'||(!p.affectedStatus&&p.affected))?'#287c73':'white',stroke:p.id===selected?'#216d70':'#405a57','stroke-width':p.id===selected?3:2};const pregnancyLoss=['miscarriage','termination'].includes(p.pregnancyOutcome);g.append(pregnancyLoss?node('polygon',{points:`${x},${y-19} ${x+20},${y+18} ${x-20},${y+18}`,...attrs}):p.sex==='male'?node('rect',{x:x-20,y:y-20,width:40,height:40,...attrs}):p.sex==='female'?node('circle',{cx:x,cy:y,r:20,...attrs}):node('polygon',{points:`${x},${y-23} ${x+23},${y} ${x},${y+23} ${x-23},${y}`,...attrs}));const extras=genoConditions.additional(p);if(extras.length){const shape=g.firstElementChild,clip=node('clipPath',{id:'geno-condition-clip-'+people.indexOf(p)}),outline=shape.cloneNode(false),total=extras.length+1,extent=!pregnancyLoss&&p.sex!=='male'&&p.sex!=='female'?23:20,segment=extent*2/total;outline.setAttribute('fill','black');outline.setAttribute('stroke','none');clip.append(outline);defs.append(clip);extras.forEach((item,i)=>{const edge=x-extent+segment*(i+1),color=['#7457a1','#b15a45','#476da5'][i];g.append(node('rect',{x:edge,y:y-25,width:segment+1,height:50,fill:item.status==='carrier'?'url(#geno-carrier-hatch)':color,'clip-path':'url(#geno-condition-clip-'+people.indexOf(p)+')'}));g.append(node('line',{x1:edge,y1:y-25,x2:edge,y2:y+25,stroke:'#405a57','stroke-width':1,'clip-path':'url(#geno-condition-clip-'+people.indexOf(p)+')'}))})}if(p.pregnancyOutcome==='ongoing')g.append(el('text','P',{x,y:y+6,'text-anchor':'middle',fill:attrs.fill==='white'?'#405a57':'white','font-size':17,'font-weight':700}));if(p.pregnancyOutcome==='termination')g.append(node('line',{x1:x-25,y1:y+25,x2:x+25,y2:y-25,stroke:'#405a57','stroke-width':2}));if(p.pregnancyOutcome!=='ongoing'&&!pregnancyLoss&&(p.affectedStatus|| (p.affected?'affected':'unknown'))==='unknown')g.append(el('text','?',{x,y:y+6,'text-anchor':'middle',fill:'#405a57','font-size':18,'font-weight':700}));if(p.familyHistory==='unavailable')g.append(el('text','?',{x,y:y-33,'text-anchor':'middle',fill:'#405a57','font-size':16,'font-weight':700}));if(p.parentageType==='adoption')g.append(node('path',{d:`M ${x-30} ${y-27} h-6 v54 h6 M ${x+30} ${y-27} h6 v54 h-6`,fill:'none',stroke:'#405a57','stroke-width':2}));if(p.deceased)g.append(node('line',{x1:x-27,y1:y+27,x2:x+27,y2:y-27,stroke:'#405a57','stroke-width':2}));if(p.proband)g.append(el('text','↗',{x:x-45,y:y+36,fill:'#216d70','font-size':26}));g.append(el('text',p.name||'Unnamed',{x,y:y+45,'text-anchor':'middle',fill:'#1d3440','font-size':14}));if(p.iscn)g.append(el('text',p.iscn.length>40?p.iscn.slice(0,37)+'…':p.iscn,{x,y:y+63,'text-anchor':'middle',fill:'#526f6a','font-size':11}));const birthLabel=p.sexAtBirth==='male'&&p.sex!=='male'?'AMAB':p.sexAtBirth==='female'&&p.sex!=='female'?'AFAB':'';const tags=[birthLabel,p.pregnancyOutcome==='stillbirth'?'SB':'',p.parentageType&&('Parentage: '+p.parentageType),p.twinType&&('Multiple birth: '+p.twinType),p.pregnancyOutcome&&('Outcome: '+p.pregnancyOutcome)].filter(Boolean);if(tags.length)g.append(el('text',tags.join(' · ').replaceAll('-',' '),{x,y:y+80,'text-anchor':'middle',fill:'#8b5549','font-size':10}));g.onclick=()=>{selected=p.id;refresh();showView('details')};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selected=p.id;refresh();showView('details');form.elements.name.focus()}};svg.append(g)}}
-$('relationship-save').onclick=()=>{let partner=$('partner').value;if(!selected||!partner){$('error').textContent='Select a partner first.';return}if(depth(get(selected))!==depth(get(partner))){$('error').textContent='Partners must be in the same generation. Assign parents first.';return}relationships=relationships.filter(r=>!((r.a===selected&&r.b===partner)||(r.b===selected&&r.a===partner)));relationships.push({a:selected,b:partner,status:$('relationship-status').value,consanguinity:$('relationship-consanguinity').checked});dirty=true;$('error').textContent='';refresh()};$('relationship-remove').onclick=()=>{const partner=$('partner').value;relationships=relationships.filter(r=>!((r.a===selected&&r.b===partner)||(r.b===selected&&r.a===partner)));refresh()};$('add').onclick=()=>{let p={id:crypto.randomUUID(),name:'Person '+(people.length+1),sex:'unknown',affectedStatus:'unknown',parent1:'',parent2:'',iscn:'',notes:''};people.push(p);dirty=true;selected=p.id;refresh();showView('details')};form.oninput=()=>{dirty=true;let p=get(selected);if(!p)return;let a=form.elements.parent1.value,b=form.elements.parent2.value;if(a&&a===b){$('error').textContent='Choose two different parents.';form.elements.parent2.value=p.parent2||'';return}$('error').textContent='';const before=[p.parent1,p.parent2];p.parent1=a;p.parent2=b;if(people.some(person=>depth(person)>4)||relationships.some(r=>depth(get(r.a))!==depth(get(r.b)))){p.parent1=before[0];p.parent2=before[1];form.elements.parent1.value=p.parent1||'';form.elements.parent2.value=p.parent2||'';$('error').textContent='This change would exceed five generations or place partners in different generations.';return}for(const k of ['name','sex','parent1','parent2','iscn','notes','affectedStatus',...clinicalFields])p[k]=form.elements[k].value;p.affected=p.affectedStatus==='affected';for(const k of ['deceased','proband'])p[k]=form.elements[k].checked;draw();let buttons=$('people').querySelectorAll('button');let i=people.indexOf(p);if(buttons[i])buttons[i].lastChild.textContent=p.name||'Unnamed person'};$('remove').onclick=()=>{if(!confirm('Remove this person and their parent links?'))return;relationships=relationships.filter(r=>r.a!==selected&&r.b!==selected);dirty=true;people=people.filter(p=>p.id!==selected);people.forEach(p=>{if(p.parent1===selected)p.parent1='';if(p.parent2===selected)p.parent2='';if(p.adoptiveParent1===selected)p.adoptiveParent1='';if(p.adoptiveParent2===selected)p.adoptiveParent2='';if(p.gestationalParent===selected)p.gestationalParent=''});selected=null;refresh()};for(const k of ['author','date','source'])$('record-'+k).addEventListener('input',e=>{record[k]=e.target.value;dirty=true;updateReview()});$('backup').onclick=async()=>{const password=await askPassphrase('save');if(password===null)return;const button=$('backup');button.disabled=true;try{const data=await window.genoCrypto.encrypt({format:'geno-pedigree',version:2,people,relationships,record},password);let blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='geno-pedigree.geno';a.click();dirty=false;setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(err){alert('Unable to encrypt backup: '+err.message)}finally{button.disabled=false}};$('load').onclick=()=>$('file').click();$('file').onchange=async e=>{try{if(e.target.files[0].size>21000000)throw Error('File too large');let raw=JSON.parse(await e.target.files[0].text());if(raw.format==='geno-encrypted'){const password=await askPassphrase('open');if(password===null)return;raw=await window.genoCrypto.decrypt(raw,password)}let data=validateImport(raw);if(people.length&&!confirm('Replace the current unsaved pedigree?'))return;people=data.people;dirty=false;record=(data.record&&typeof data.record==='object')?data.record:{author:'',date:'',source:''};for(const k of ['author','date','source'])$('record-'+k).value=typeof record[k]==='string'?record[k]:'';relationships=Array.isArray(data.relationships)?data.relationships.filter(r=>get(r.a)&&get(r.b)&&r.a!==r.b&&['unspecified','married','not-married','separated','divorced'].includes(r.status)):[];selected=null;refresh()}catch(err){alert('This file could not be opened. Check the file and passphrase; your current pedigree has not been changed.')}e.target.value=''};$('save').onclick=async()=>{if(!people.length){alert('Add at least one person before exporting.');return}const button=$('save');button.disabled=true;button.textContent='Creating PDF…';try{await window.genoExportPDF(svg,people,relationships,record,$('diagram-warning').textContent,window.genoReview(people,relationships,record))}catch(error){alert('PDF export failed: '+error.message)}finally{button.disabled=false;button.textContent='Save PDF ↓'}};const updateHeader=()=>document.querySelector('body>header').classList.toggle('is-scrolled',window.scrollY>8);window.addEventListener('scroll',updateHeader,{passive:true});updateHeader();refresh()})();
+/* geno workspace: state, history, panels and the map. Drawing is in render.js, placement in layout.js. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), all = (q, el = document) => [...el.querySelectorAll(q)];
+  const app = $('app'), canvas = $('canvas'), view = $('view'), form = $('form'), file = $('file');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width:1000px)');
+  const TEXT = ['name', 'sex', 'affectedStatus', 'iscn', 'notes', 'condition', 'age', 'diagnosis', 'testResults', 'ancestry', 'pregnancy', 'source', 'sexAtBirth', 'genderIdentity', 'parentageContext', 'twinContext', 'parentageType', 'twinType', 'twinGroup', 'pregnancyOutcome', 'layoutOffset', 'conditionCategory', 'cancerSite', 'diagnosisAge', 'geneVariant', 'otherConditions', 'parent1Role', 'parent2Role', 'additionalCondition', 'additionalStatus', 'condition3', 'condition3Status', 'condition4', 'condition4Status', 'familyHistory'];
+  const LINKS = ['parent1', 'parent2', 'adoptiveParent1', 'adoptiveParent2', 'gestationalParent'], FLAGS = ['deceased', 'proband'];
+  const STATUSES = ['unspecified', 'married', 'not-married', 'separated', 'divorced'], META = ['author', 'date', 'source'];
+  const blank = () => ({ people: [], relationships: [], record: { author: '', date: '', source: '' } });
+  let state = blank(), selected = null, partner = '', dirty = false, drawn = null;
+
+  const get = id => state.people.find(p => p.id === id);
+  const label = p => (p && p.name && p.name.trim()) || 'Unnamed person';
+  const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+
+  /* ---------- History ---------- */
+  let past = [], future = [], last = '';
+  const snap = () => JSON.stringify(state);
+  // Call before a change. Typing in one field counts as one step.
+  function mark(tag = '') { if (!tag || tag !== last) { past.push(snap()); if (past.length > 200) past.shift(); } last = tag; future = []; dirty = true; }
+  function step(from, to) {
+    if (!from.length) return; to.push(snap()); state = JSON.parse(from.pop()); last = ''; dirty = true;
+    if (!get(selected)) selected = null; showRecord(); refresh();
+  }
+  const undo = () => step(past, future), redo = () => step(future, past);
+
+  /* ---------- Messages ---------- */
+  let timer;
+  function toast(text, canUndo) {
+    const t = $('toast'), b = t.querySelector('button'); t.hidden = true; void t.offsetWidth;
+    t.querySelector('span').textContent = text; b.hidden = !canUndo; t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; }, canUndo ? 8000 : 5000);
+  }
+  $('toast').querySelector('button').onclick = () => { $('toast').hidden = true; undo(); };
+  function ask(title, text, yes) {
+    return new Promise(done => { const d = $('ask'); $('ask-title').textContent = title; $('ask-text').textContent = text; $('ask-yes').textContent = yes; d.returnValue = ''; d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }); d.showModal(); });
+  }
+  /* The dialog stays open until the work succeeds, so a mistyped passphrase can be corrected. */
+  function passphrase(mode, work) {
+    return new Promise(done => {
+      const save = mode === 'save', d = $('security-dialog'), f = $('security-form'), a = $('security-password'), b = $('security-confirm'), err = $('security-error'), go = $('security-submit'), show = $('security-show');
+      $('security-title').textContent = save ? 'Protect your backup' : 'Open an encrypted backup';
+      $('security-help').textContent = save ? 'Use at least 12 characters. If you lose the passphrase, the backup cannot be recovered.' : 'Enter the passphrase used when this backup was saved.';
+      go.textContent = save ? 'Save backup' : 'Open backup'; $('confirm-label').hidden = !save; b.required = save; a.minLength = save ? 12 : 1; a.autocomplete = save ? 'new-password' : 'current-password';
+      a.value = b.value = err.textContent = ''; show.checked = false; a.type = b.type = 'password';
+      show.onchange = () => { a.type = b.type = show.checked ? 'text' : 'password'; };
+      let result = null;
+      f.onsubmit = async e => {
+        e.preventDefault(); if (go.disabled) return;
+        if (save && a.value !== b.value) { err.textContent = 'The two passphrases do not match.'; b.focus(); return; }
+        const was = go.textContent; go.disabled = true; go.textContent = save ? 'Encrypting' : 'Opening'; err.textContent = '';
+        try { result = await work(a.value); d.close(); }
+        catch (x) { err.textContent = save ? 'The backup could not be encrypted. ' + x.message : 'That passphrase did not open this file. Check it and try again.'; a.focus(); a.select(); }
+        finally { go.disabled = false; go.textContent = was; }
+      };
+      $('security-cancel').onclick = () => d.close();
+      d.addEventListener('close', () => { a.value = b.value = ''; done(result); }, { once: true }); d.showModal();
+    });
+  }
+
+  /* ---------- Map view ---------- */
+  let zoom = 1, x = 0, y = 0, follow = true;
+  const LOW = .08, HIGH = 4;
+  function place(glide) {
+    view.classList.toggle('glide', !!glide && !calm.matches); view.style.transform = `translate(${x}px,${y}px) scale(${zoom})`;
+    $('zoom-reset').textContent = Math.round(zoom * 100) + '%'; $('zoom-reset').setAttribute('aria-label', `Zoom ${Math.round(zoom * 100)} percent. Reset to 100 percent`);
+    $('zoom-out').disabled = zoom <= LOW + .001; $('zoom-in').disabled = zoom >= HIGH - .001;
+  }
+  function room() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, l = !$('people-panel').hidden, r = !$('details-panel').hidden;
+    if (narrow.matches) { const sheet = l || r ? (l ? $('people-panel') : $('details-panel')).offsetHeight + 14 : 84; return { l: 12, t: 84, w: w - 24, h: Math.max(120, h - 84 - sheet) }; }
+    const a = l ? 352 : 24, b = r ? 420 : 24; return { l: a, t: 92, w: w - a - b, h: h - 92 - 92 };
+  }
+  function fit(glide = true) {
+    follow = true; if (!drawn || !state.people.length) return; const r = room(), b = drawn.box;
+    zoom = Math.max(LOW, Math.min(1.35, r.w / b.w, r.h / b.h)); x = r.l + (r.w - b.w * zoom) / 2 - b.x * zoom; y = r.t + (r.h - b.h * zoom) / 2 - b.y * zoom; place(glide);
+  }
+  function zoomTo(z, cx, cy, glide) { const r = room(); cx ??= r.l + r.w / 2; cy ??= r.t + r.h / 2; z = Math.max(LOW, Math.min(HIGH, z)); x = cx - (cx - x) * z / zoom; y = cy - (cy - y) * z / zoom; zoom = z; follow = false; place(glide); }
+  function reveal(id) {
+    const p = drawn && drawn.pos[id]; if (!p) return; const r = room(), px = p.x * zoom + x, py = p.y * zoom + y, m = 60;
+    const dx = Math.max(r.l + m - px, 0) + Math.min(r.l + r.w - m - px, 0), dy = Math.max(r.t + m - py, 0) + Math.min(r.t + r.h - m - py, 0);
+    if (dx || dy) { x += dx; y += dy; place(true); }
+  }
+  $('zoom-in').onclick = () => zoomTo(zoom * 1.25, null, null, true); $('zoom-out').onclick = () => zoomTo(zoom / 1.25, null, null, true);
+  $('zoom-reset').onclick = () => zoomTo(1, null, null, true); $('fit').onclick = () => fit();
+  canvas.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) zoomTo(zoom * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .01), e.clientX, e.clientY); else { const k = e.deltaMode === 1 ? 18 : 1; x -= (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * k; y -= (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * k; follow = false; place(); } }, { passive: false });
+
+  /* One finger pans or slides a person sideways; two fingers zoom. */
+  const touches = new Map(); let act = null;
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button) return; touches.set(e.pointerId, e);
+    if (touches.size === 2) { const [a, b] = [...touches.values()]; act = { pinch: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: zoom }; return; }
+    const g = e.target.closest('.g-person'); act = { x: e.clientX, y: e.clientY, px: x, py: y, id: g && g.dataset.id, moved: false, from: g ? Number(get(g.dataset.id).layoutOffset) || 0 : 0 };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!touches.has(e.pointerId) || !act) return; touches.set(e.pointerId, e);
+    if (act.pinch) { if (touches.size < 2) return; const [a, b] = [...touches.values()]; zoomTo(act.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / act.pinch, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); return; }
+    const dx = e.clientX - act.x, dy = e.clientY - act.y;
+    if (!act.moved) { if (Math.hypot(dx, dy) < 6) return; act.moved = true; if (act.id) mark(); else canvas.classList.add('is-panning'); }
+    if (act.id) { get(act.id).layoutOffset = String(Math.max(-300, Math.min(300, Math.round((act.from + dx / zoom) / 5) * 5))); if (act.id === selected) form.elements.layoutOffset.value = get(act.id).layoutOffset; paint(); }
+    else { x = act.px + dx; y = act.py + dy; follow = false; place(); }
+  });
+  function release(e) {
+    if (!touches.delete(e.pointerId)) return; canvas.classList.remove('is-panning'); const a = act; act = null;
+    if (!a || a.pinch || e.type === 'pointercancel') return;
+    if (a.moved) { if (a.id) refresh(); return; }
+    if (a.id) choose(a.id); else if (selected || narrow.matches) { selected = null; show('details', false); if (narrow.matches) show('people', false); refresh(); }
+  }
+  canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('keydown', e => {
+    const g = e.target.closest('.g-person');
+    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(g.dataset.id); form.elements.name.focus(); return; }
+    const d = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (d) { e.preventDefault(); x += d[0]; y += d[1]; follow = false; place(); }
+  });
+  view.addEventListener('click', e => { const g = e.target.closest('.g-person'); if (g && !e.detail) choose(g.dataset.id); }); // assistive technology
+
+  /* ---------- Panels ---------- */
+  function show(name, on) {
+    const el = $(name + '-panel'); if (el.hidden === !on) return; el.hidden = !on;
+    if (on && narrow.matches) { const other = $((name === 'people' ? 'details' : 'people') + '-panel'); other.hidden = true; }
+    app.classList.toggle('l', !$('people-panel').hidden); app.classList.toggle('r', !$('details-panel').hidden); $('open-people').setAttribute('aria-expanded', !$('people-panel').hidden);
+    if (on) all('.seg', el).forEach(thumb); if (follow) fit();
+  }
+  $('open-people').onclick = () => { const on = $('people-panel').hidden; show('people', on); if (on) $('people-panel').querySelector('[aria-selected=true]').focus(); };
+  function closeDetails() { selected = null; show('details', false); refresh(); }
+  $('people-panel').querySelector('[data-hide]').onclick = () => { show('people', false); $('open-people').focus(); };
+  $('details-panel').querySelector('[data-hide]').onclick = () => { const id = selected; closeDetails(); focusPerson(id); };
+  const focusPerson = id => { const g = id && view.querySelector(`[data-id="${CSS.escape(id)}"]`); (g || canvas).focus({ preventScroll: true }); };
+  function thumb(list) { const on = list.querySelector('[aria-selected=true]'); if (!on || !on.offsetWidth) return; list.style.setProperty('--on', 1); for (const [k, v] of [['--x', on.offsetLeft], ['--y', on.offsetTop], ['--w', on.offsetWidth], ['--h', on.offsetHeight]]) list.style.setProperty(k, v + 'px'); }
+  function tab(id, focus) { const t = $(id), list = t.parentElement; all('[role=tab]', list).forEach(o => { const on = o === t; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; $(o.getAttribute('aria-controls')).hidden = !on; }); thumb(list); t.closest('.gpanel').querySelector('.gbody').scrollTop = 0; if (focus) t.focus(); }
+  all('[role=tab]', app).forEach((t, i, every) => {
+    t.onclick = () => tab(t.id);
+    t.onkeydown = e => { const set = all('[role=tab]', t.parentElement), n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); tab(set[(set.indexOf(t) + n + set.length) % set.length].id, true); } };
+  });
+  function choose(id) { selected = id; $('toast').hidden = true; const p = state.relationships.find(r => r.a === id || r.b === id); partner = p ? (p.a === id ? p.b : p.a) : ''; show('details', true); refresh(); if (!follow) reveal(id); }
+
+  /* ---------- Painting ---------- */
+  function paint() {
+    const focus = document.activeElement?.closest?.('.g-person')?.dataset.id;
+    drawn = genoRender.draw(view, state, { selected, id: 'map' });
+    if (focus) focusPerson(focus);
+  }
+  const icon = p => { const s = genoRender.node('svg', { viewBox: '6 6 88 88', 'aria-hidden': 'true' }), hit = genoConditions.isAffected(p); s.append(genoRender.shape(p, 50, 50, { fill: hit ? drawn.shades.of(p.condition) : '#fff', stroke: genoRender.INK, 'stroke-width': 3.4 })); s.setAttribute('viewBox', '24 24 52 52'); return s; };
+  const roman = n => ['I', 'II', 'III', 'IV', 'V'][n] || n + 1;
+  function side() {
+    const { people, relationships, record } = state;
+    $('count').textContent = people.length ? people.length + (people.length === 1 ? ' person' : ' people') : '';
+    const rows = genoLayout.generations(people, relationships);
+    $('people').replaceChildren(...[...people].sort((a, b) => rows.get(a.id) - rows.get(b.id) || drawn.pos[a.id].x - drawn.pos[b.id].x).map(p => {
+      const li = make('li'), b = make('button'); b.type = 'button'; if (p.id === selected) b.setAttribute('aria-current', 'true');
+      b.append(icon(p), make('b', label(p)), make('small', p.proband ? 'Proband' : 'Generation ' + roman(rows.get(p.id)))); b.onclick = () => { choose(p.id); reveal(p.id); }; li.append(b); return li;
+    }));
+    $('couples').hidden = !relationships.length;
+    $('relationships').replaceChildren(...relationships.map(r => { const li = make('li'), b = make('button'); b.type = 'button'; b.append(make('b', label(get(r.a)) + ' and ' + label(get(r.b))), make('small', r.status === 'unspecified' ? '' : r.status.replaceAll('-', ' '))); b.onclick = () => { choose(r.a); partner = r.b; refresh(); tab('pt-family'); }; li.append(b); return li; }));
+    const list = (drawn.shades?.list || []); $('condition-key').hidden = !list.length;
+    $('condition-list').replaceChildren(...list.flatMap(c => ['affected', 'carrier'].filter(k => c[k]).map(k => { const li = make('li'), s = genoRender.node('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }); s.append(genoRender.node('rect', { x: 1, y: 1, width: 18, height: 18, rx: 4, fill: k === 'carrier' ? '#fff' : c.color, stroke: k === 'carrier' ? c.color : 'none', 'stroke-width': 1.6 })); if (k === 'carrier') s.append(genoRender.node('path', { d: 'M4 12 12 4M5 17 17 5M11 17l6-6', stroke: c.color, 'stroke-width': 1.6 })); li.append(s, make('span', (c.name || 'Affected, condition not recorded') + (k === 'carrier' ? ', reported carrier' : ''))); return li; })));
+    $('conditions').replaceChildren(...list.filter(c => c.name).map(c => new Option(c.name)));
+    const review = genoReview(people, relationships, record), notes = people.length ? review.notes : [];
+    $('review-summary').replaceChildren(...(people.length ? review.summary : []).map(t => make('p', t)));
+    $('review-findings').replaceChildren(...(notes.length ? notes : [people.length ? 'Nothing was flagged. This does not confirm that the pedigree is complete or correct.' : 'Notes appear here once the family has people in it.']).map(t => {
+      const li = make('li'), who = people.find(p => p.name && t.startsWith(p.name.trim() + ': ')); if (!who) { li.textContent = t; return li; }
+      const b = make('button', label(who)); b.type = 'button'; b.onclick = () => choose(who.id); li.append(b, document.createTextNode(t.slice(who.name.trim().length))); return li;
+    }));
+    $('diagram-warning').textContent = drawn.warnings.join(' '); $('diagram-warning').hidden = !drawn.warnings.length;
+    $('flags').hidden = !drawn.warnings.length; $('open-people').setAttribute('aria-label', 'Family panel' + (drawn.warnings.length ? ', the diagram needs review' : ''));
+    $('unsaved').hidden = !dirty || !people.length; $('backup').title = dirty && people.length ? 'You have changes that are not backed up' : '';
+    $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('empty').hidden = !!people.length;
+  }
+  function above(id) { const out = new Set(), stack = [id]; while (stack.length) { const p = get(stack.pop()); for (const q of p ? [p.parent1, p.parent2] : []) if (q && !out.has(q)) { out.add(q); stack.push(q); } } return out; }
+  function fill() {
+    const p = get(selected); if (!p) return; $('who').textContent = label(p);
+    const list = (el, none, people, value) => { el.replaceChildren(new Option(none, ''), ...people.map(q => new Option(label(q), q.id))); el.value = value || ''; };
+    for (const k of TEXT) form.elements[k].value = p[k] || (k === 'affectedStatus' ? (p.affected ? 'affected' : 'unknown') : k === 'sex' ? 'unknown' : '');
+    for (const k of FLAGS) form.elements[k].checked = !!p[k];
+    const others = state.people.filter(q => q.id !== p.id && !above(q.id).has(p.id)); for (const k of LINKS) list(form.elements[k], 'Not recorded', others, p[k]);
+    if (!get(partner) || partner === p.id) partner = '';
+    list($('partner'), 'None recorded', state.people.filter(q => q.id !== p.id), partner);
+    const r = relation(p.id, partner); $('couple-more').hidden = !r; $('relationship-status').value = r?.status || 'unspecified'; $('relationship-consanguinity').checked = !!r?.consanguinity;
+    const kin = siblings(p), mate = p.twinGroup && kin.find(q => (q.twinGroup || '').trim() === p.twinGroup.trim()); list($('twin-of'), kin.length ? 'Not linked' : 'No siblings recorded', kin, mate && mate.id); $('twin-of').disabled = !kin.length;
+  }
+  const key = p => [p.parent1, p.parent2].filter(Boolean).sort().join('|');
+  const siblings = p => key(p) ? state.people.filter(q => q.id !== p.id && key(q) === key(p)) : [];
+  const relation = (a, b) => b ? state.relationships.find(r => (r.a === a && r.b === b) || (r.a === b && r.b === a)) : null;
+  function refresh() { paint(); side(); fill(); if (!selected) show('details', false); if (follow) fit(); }
+
+  /* ---------- Changes ---------- */
+  const rowsUsed = () => { const v = [...genoLayout.generations(state.people, state.relationships).values()], d = [...genoLayout.depths(state.people).values()]; return Math.max(0, ...v, ...d) + 1; };
+  /* Applies a change and takes it back if the family would grow past five generations. */
+  function change(work, tag) {
+    const before = snap(), used = rowsUsed(), error = $('error'); error.textContent = '';
+    work(); if (rowsUsed() > Math.max(genoLayout.LIMIT, used)) { state = JSON.parse(before); const t = 'geno draws up to five generations, so this change was not made.'; error.textContent = t; if ($('details-panel').hidden) toast(t); refresh(); return false; }
+    const now = snap(); if (now === before) return true; state = JSON.parse(before); mark(tag); state = JSON.parse(now); return true;
+  }
+  const person = more => { let n = state.people.length + 1; while (state.people.some(p => p.name === 'Person ' + n)) n++; const p = { id: crypto.randomUUID(), name: 'Person ' + n, sex: 'unknown', affectedStatus: 'unknown', parent1: '', parent2: '', iscn: '', notes: '', ...more }; state.people.push(p); return p; };
+  const opposite = p => ({ male: 'female', female: 'male' }[p.sex] || 'unknown');
+  function giveParents(p) { // fills only the missing ones
+    if (!p.parent1) p.parent1 = person({ sex: get(p.parent2) ? opposite(get(p.parent2)) : 'male' }).id;
+    if (!p.parent2) p.parent2 = person({ sex: get(p.parent1) ? opposite(get(p.parent1)) : 'female' }).id;
+  }
+  function mateOf(p) {
+    if (get(partner) && partner !== p.id) return get(partner);
+    const r = state.relationships.find(r => r.a === p.id || r.b === p.id); if (r) return get(r.a === p.id ? r.b : r.a);
+    const kid = state.people.find(c => (c.parent1 === p.id || c.parent2 === p.id) && !genoLayout.assisted(c)); return kid && get(kid.parent1 === p.id ? kid.parent2 : kid.parent1);
+  }
+  const ADD = {
+    parents: p => { if (p.parent1 && p.parent2) { toast('Both genetic parents are already recorded.'); return null; } giveParents(p); return p.id; },
+    partner: p => { const m = person({ sex: opposite(p) }); state.relationships.push({ a: p.id, b: m.id, status: 'unspecified', consanguinity: false }); partner = m.id; return m.id; },
+    sibling: p => { giveParents(p); return person({ parent1: p.parent1, parent2: p.parent2 }).id; },
+    child: p => { const m = mateOf(p) || person({ sex: opposite(p) }); const [a, b] = m.sex === 'male' ? [m, p] : [p, m]; return person({ parent1: a.id, parent2: b.id }).id; },
+  };
+  all('[data-add]').forEach(b => { b.onclick = () => {
+    const p = get(selected), count = state.people.length; let id = null; if (!p) return;
+    if (!change(() => { id = ADD[b.dataset.add](p); }) || !id) return;
+    const n = state.people.length - count; choose(id); tab('pt-person'); if (n > 1) toast(b.dataset.add === 'parents' ? 'Added both parents.' : `Added ${n} people, so the lines connect.`, true);
+  }; });
+  function addPerson(more) { let id; if (!change(() => { id = person(more).id; })) return; choose(id); tab('pt-person'); if (!narrow.matches) { form.elements.name.focus(); form.elements.name.select(); } }
+  $('add').onclick = () => addPerson(state.people.length ? {} : { proband: true });
+
+  form.onsubmit = e => e.preventDefault();
+  form.addEventListener('input', e => {
+    const p = get(selected), el = e.target, k = el.name; if (!p || !k) return;
+    if (LINKS.includes(k)) {
+      const twin = { parent1: 'parent2', parent2: 'parent1', adoptiveParent1: 'adoptiveParent2', adoptiveParent2: 'adoptiveParent1' }[k];
+      if (el.value && twin && p[twin] === el.value) { $('error').textContent = 'Choose two different parents.'; el.value = p[k] || ''; return; }
+    }
+    const ok = change(() => { const q = get(selected); if (FLAGS.includes(k)) q[k] = el.checked; else { q[k] = el.value; if (k === 'affectedStatus') q.affected = el.value === 'affected'; } }, k + p.id);
+    if (!ok) return;
+    paint(); side(); $('who').textContent = label(get(selected)); if (LINKS.includes(k) || k.startsWith('twin')) fill(); if (follow) fit();
+  });
+  form.addEventListener('change', () => { last = ''; });
+  $('recentre').onclick = () => { change(() => { get(selected).layoutOffset = ''; }); refresh(); };
+  $('partner').onchange = e => {
+    const id = e.target.value; const had = relation(selected, id); partner = id; if (!id || had) return fill();
+    if (!change(() => { state.relationships.push({ a: selected, b: id, status: 'unspecified', consanguinity: false }); })) partner = ''; refresh();
+  };
+  const couple = () => { if (!relation(selected, partner)) return; change(() => { const r = relation(selected, partner); r.status = $('relationship-status').value; r.consanguinity = $('relationship-consanguinity').checked; }); refresh(); };
+  $('relationship-status').onchange = $('relationship-consanguinity').onchange = couple;
+  $('relationship-remove').onclick = () => { const id = partner; change(() => { state.relationships = state.relationships.filter(r => r !== relation(selected, id)); }); partner = ''; refresh(); toast('Relationship removed.', true); };
+  $('twin-of').onchange = e => {
+    const id = e.target.value; change(() => {
+      const p = get(selected), q = get(id), old = (p.twinGroup || '').trim();
+      if (old) for (const o of state.people) if (o !== p && (o.twinGroup || '').trim() === old && !(q && o === q)) { o.twinGroup = ''; o.twinType = ''; }
+      if (!q) { p.twinGroup = ''; p.twinType = ''; return; }
+      let n = 1; while (state.people.some(o => o.twinGroup === 'T' + n)) n++; p.twinGroup = q.twinGroup = 'T' + n; p.twinType = q.twinType = p.twinType || q.twinType || 'unknown';
+    }); refresh();
+  };
+  $('remove').onclick = () => {
+    const id = selected, name = label(get(id));
+    change(() => { state.people = state.people.filter(p => p.id !== id); state.relationships = state.relationships.filter(r => r.a !== id && r.b !== id); for (const p of state.people) for (const k of LINKS) if (p[k] === id) { p[k] = ''; if (k === 'parent1' || k === 'parent2') p[k + 'Role'] = ''; } });
+    closeDetails(); canvas.focus(); toast(`${name} was removed.`, true);
+  };
+  META.forEach(k => $('record-' + k).addEventListener('input', e => { mark('record-' + k); state.record[k] = e.target.value; side(); }));
+  const showRecord = () => META.forEach(k => { $('record-' + k).value = typeof state.record[k] === 'string' ? state.record[k] : ''; });
+
+  /* ---------- Files ---------- */
+  function validate(data) {
+    if (!data || data.format !== 'geno-pedigree' || ![1, 2].includes(data.version) || !Array.isArray(data.people)) throw Error('Invalid file');
+    const ids = new Set();
+    for (const p of data.people) { if (!p || typeof p.id !== 'string' || !p.id || typeof p.name !== 'string' || ids.has(p.id)) throw Error('Invalid person'); ids.add(p.id); }
+    const by = new Map(data.people.map(p => [p.id, p]));
+    const level = (id, path) => { if (path.has(id)) throw Error('Circular parent links'); const p = by.get(id); if (!p) throw Error('Missing parent'); const next = new Set(path).add(id), up = [p.parent1, p.parent2].filter(Boolean); if (new Set(up).size !== up.length) throw Error('Duplicate parent'); return up.length ? 1 + Math.max(...up.map(q => level(q, next))) : 0; };
+    for (const id of ids) if (level(id, new Set()) > 4) throw Error('More than five generations');
+    if (data.relationships !== undefined && !Array.isArray(data.relationships)) throw Error('Invalid relationships');
+    for (const r of data.relationships || []) if (!r || !ids.has(r.a) || !ids.has(r.b) || r.a === r.b || !STATUSES.includes(r.status)) throw Error('Invalid relationship');
+    for (const p of data.people) { // the interface expects text in these fields
+      for (const k of TEXT) if (p[k] !== undefined && typeof p[k] !== 'string') p[k] = typeof p[k] === 'number' ? String(p[k]) : '';
+      for (const k of LINKS) if (p[k] && (typeof p[k] !== 'string' || !ids.has(p[k]))) p[k] = '';
+    }
+    return data;
+  }
+  function load(data, clean) {
+    if (state.people.length) past.push(snap()); else past = []; future = []; last = '';
+    state = { people: data.people, relationships: data.relationships || [], record: { ...blank().record, ...(data.record && typeof data.record === 'object' ? data.record : {}) } };
+    dirty = !clean; selected = null; partner = ''; showRecord(); openApp(); show('details', false); if (!narrow.matches) show('people', true); refresh(); fit(false);
+  }
+  const replaceOk = async () => !state.people.length || !dirty || ask('Replace this pedigree?', 'It has changes that are not in a backup. You can still undo this until you close the tab.', 'Replace');
+  $('load').onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files[0]; file.value = ''; if (!f) return;
+    try {
+      if (f.size > 21000000) throw Error('File too large');
+      let raw = JSON.parse(await f.text());
+      if (raw && raw.format === 'geno-encrypted') { const locked = raw; raw = await passphrase('open', pass => genoCrypto.decrypt(locked, pass)); if (raw === null) return; }
+      const data = validate(raw); if (!await replaceOk()) return; load(data, true);
+    } catch { openApp(); toast('This file could not be opened. Check that it is a geno backup. Your current pedigree has not changed.'); }
+  };
+  $('backup').onclick = async () => {
+    if (!state.people.length) return toast('Add at least one person first.');
+    const data = { format: 'geno-pedigree', version: 2, people: state.people, relationships: state.relationships, record: state.record };
+    const out = await passphrase('save', pass => genoCrypto.encrypt(data, pass)); if (!out) return;
+    const a = make('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' })); a.download = 'geno-pedigree.geno'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    dirty = false; side(); toast('Encrypted backup saved to your downloads.');
+  };
+  $('save').onclick = async () => {
+    if (!state.people.length) return toast('Add at least one person first.');
+    const b = $('save'), t = b.querySelector('span'); b.disabled = true; t.textContent = 'Preparing';
+    try { await genoExportPDF(state, drawn.warnings, genoReview(state.people, state.relationships, state.record)); toast('PDF report saved. It is not encrypted, so store it with care.'); }
+    catch (e) { toast('The PDF could not be made. ' + e.message); } finally { b.disabled = false; t.textContent = 'Save PDF'; }
+  };
+
+  /* An invented family, for learning the workspace */
+  function example() {
+    const p = (id, name, sex, more = {}) => ({ id, name, sex, affectedStatus: 'unaffected', parent1: '', parent2: '', iscn: '', notes: '', ...more }), kid = (a, b) => ({ parent1: a, parent2: b }), ill = (condition, diagnosisAge) => ({ affectedStatus: 'affected', affected: true, condition, diagnosisAge, conditionCategory: 'cancer' });
+    return { people: [
+      p('1', 'I-1', 'male', { age: 'Died at 81', deceased: true }), p('2', 'I-2', 'female', { age: 'Died at 52', deceased: true, ...ill('Ovarian cancer', '49') }), p('3', 'I-3', 'male', { age: '84 years' }), p('4', 'I-4', 'female', { age: '80 years' }),
+      p('5', 'II-1', 'female', { ...kid('1', '2'), age: '63 years', ...ill('Breast cancer', '44') }), p('6', 'II-2', 'male', { age: '65 years' }), p('7', 'II-3', 'female', { ...kid('1', '2'), age: '58 years', ...ill('Breast cancer', '41'), additionalCondition: 'Ovarian cancer', additionalStatus: 'affected' }), p('8', 'II-4', 'male', { ...kid('3', '4'), age: '61 years' }), p('9', 'II-5', 'female', { ...kid('3', '4'), age: '57 years' }),
+      p('10', 'III-1', 'male', { ...kid('6', '5'), age: '38 years' }), p('11', 'III-2', 'female', { ...kid('8', '7'), proband: true, age: '34 years', affectedStatus: 'unknown' }), p('12', 'III-3', 'male', { age: '36 years', affectedStatus: 'unknown' }), p('13', 'III-4', 'female', { ...kid('8', '7'), age: '31 years', twinType: 'fraternal', twinGroup: 'T1' }), p('14', 'III-5', 'male', { ...kid('8', '7'), age: '31 years', twinType: 'fraternal', twinGroup: 'T1' }),
+      p('15', 'IV-1', 'unknown', { ...kid('12', '11'), affectedStatus: 'unknown', pregnancyOutcome: 'ongoing' })],
+    relationships: [{ a: '6', b: '5', status: 'divorced', consanguinity: false }, { a: '8', b: '7', status: 'married', consanguinity: false }], record: { author: 'Example', date: '', source: 'Invented family for demonstration' } };
+  }
+
+  /* ---------- Overview and workspace ---------- */
+  function setApp(on) {
+    document.body.classList.toggle('in-app', on); app.hidden = !on; document.title = on ? 'geno workspace | terminalbio' : 'geno | terminalbio';
+    const start = document.querySelector('main [data-start=new]'); start.textContent = state.people.length ? 'Return to your pedigree' : 'Start a pedigree';
+    if (on) { all('.seg', app).forEach(thumb); refresh(); fit(false); }
+  }
+  function openApp() { if (!app.hidden) return; history.pushState({ geno: 1 }, '', '#workspace'); setApp(true); }
+  addEventListener('popstate', () => setApp(location.hash === '#workspace'));
+  $('overview').onclick = () => { if (history.state && history.state.geno) history.back(); else { history.replaceState(null, '', location.pathname + location.search); setApp(false); scrollTo(0, 0); } };
+  all('[data-start]').forEach(b => { b.onclick = async () => {
+    const kind = b.dataset.start; if (kind === 'open') return file.click();
+    if (kind === 'example') { if (await replaceOk()) { load(example(), true); toast('This family is invented. Try selecting someone.'); } return; }
+    openApp(); if (!state.people.length) addPerson({ proband: true });
+  }; });
+
+  addEventListener('keydown', e => {
+    if (app.hidden || document.querySelector('dialog[open]')) return; const typing = e.target.closest?.('input:not([type=checkbox],[type=radio]),textarea,select'), mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if (mod && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); redo(); return; }
+    if (e.key === 'Escape') { if (!$('details-panel').hidden) { const id = selected; closeDetails(); focusPerson(id); } else if (!$('people-panel').hidden) { show('people', false); $('open-people').focus(); } return; }
+    if (typing || mod || e.altKey) return; const run = { '+': 'zoom-in', '=': 'zoom-in', '-': 'zoom-out', 0: 'fit' }[e.key]; if (run) { e.preventDefault(); $(run).click(); }
+  });
+  $('undo').onclick = undo; $('redo').onclick = redo;
+  addEventListener('beforeunload', e => { if (dirty && state.people.length) { e.preventDefault(); e.returnValue = ''; } });
+  new ResizeObserver(() => { if (!app.hidden && follow) fit(false); }).observe(canvas);
+  narrow.addEventListener('change', () => { if (narrow.matches && !$('details-panel').hidden) show('people', false); });
+  document.fonts?.ready.then(() => all('.seg', app).forEach(thumb));
+  if (location.hash === '#workspace') setApp(true);
+})();

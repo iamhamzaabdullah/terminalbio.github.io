@@ -30,6 +30,21 @@
     if (line) lines.push(line);
     return lines;
   }
-  root.genoConditions = { additional, label, fields, wrap };
+  /* One shade per named condition across the whole family, so the same diagnosis always looks the same. */
+  const SHADES = ['#0c1113', '#d98a2b', '#3a78b8', '#1f8f86', '#b4536b', '#74689f'], UNNAMED = '#8d979b';
+  const isAffected = p => p.affectedStatus === 'affected' || (!p.affectedStatus && !!p.affected);
+  const clean = v => typeof v === 'string' ? v.trim() : '';
+  const same = v => clean(v).toLowerCase().replace(/\s+/g, ' ');
+  function shades(people) {
+    const key = new Map();
+    const add = (name, status) => { const k = same(name); if (!key.has(k)) key.set(k, { name: clean(name), color: '', affected: false, carrier: false }); key.get(k)[status] = true; };
+    for (const p of people) {
+      if (isAffected(p)) add(p.condition, 'affected');
+      for (const item of additional(p)) add(item.name, item.status);
+    }
+    let i = 0; for (const [k, v] of key) v.color = k ? SHADES[i++ % SHADES.length] : UNNAMED;
+    return { list: [...key.values()], repeats: i > SHADES.length, of: name => key.get(same(name))?.color || UNNAMED };
+  }
+  root.genoConditions = { additional, label, fields, wrap, shades, isAffected };
   if (typeof module !== 'undefined') module.exports = root.genoConditions;
 })(typeof window === 'undefined' ? globalThis : window);

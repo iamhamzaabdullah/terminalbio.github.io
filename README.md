@@ -25,7 +25,7 @@ Pushing to `main` deploys `dist/` through `.github/workflows/deploy-pages.yml`. 
 | `tools/` | The renderer that made them, with the exact settings |
 | `site/assets/ui.js` | Tabs, search, study finder, sharing sketch, contact form |
 | `content/posts/` | Blog articles, edited through Pages CMS (guide at `/admin/`) |
-| `p/geno/` | geno, unchanged |
+| `p/geno/`, `site/geno.mjs` | geno, the pedigree workspace: its code, and its page |
 
 In page HTML, `"@path/"` is an internal link and `"~file"` is an asset. The build turns both into relative URLs.
 

@@ -1,5 +1,6 @@
 (function (root) {
   'use strict';
+  const layout = root.genoLayout || require('./layout.js');
   // Descriptive checks only. The output is never an inheritance classification.
   function review(people, relationships, record) {
     const notes = [], summary = [];
@@ -7,16 +8,12 @@
     const unknown = people.filter(p => p.affectedStatus === 'unknown' || (!p.affectedStatus && !p.affected));
     summary.push(people.length + ' people recorded; ' + affected.length + ' marked affected; ' + unknown.length + ' with unknown status.');
     const byId = new Map(people.map(p => [p.id, p]));
-    function level(p, seen = new Set()) {
-      if (!p || seen.has(p.id)) return 0;
-      const next = new Set(seen); next.add(p.id);
-      const parents = [p.parent1, p.parent2].map(id => byId.get(id)).filter(Boolean);
-      return parents.length ? 1 + Math.max(...parents.map(parent => level(parent, next))) : 0;
-    }
+    const rows = layout.generations(people, relationships);
+    const level = p => rows.get(p?.id) ?? 0;
     if (affected.length) {
       const counts = new Map();
       for (const p of affected) { const n = level(p) + 1; counts.set(n, (counts.get(n) || 0) + 1); }
-      summary.push('Affected entries by inferred generation: ' + [...counts].sort((a,b) => a[0]-b[0]).map(([n,count]) => n + ': ' + count).join('; ') + '. Generations depend on the genetic links entered and may be incomplete.');
+      summary.push('Affected entries by inferred generation: ' + [...counts].sort((a,b) => a[0]-b[0]).map(([n,count]) => n + ': ' + count).join('; ') + '. Generations follow the parent, sibling and partner links entered and may be incomplete.');
     }
     const labels = new Map();
     for (const p of people) {
@@ -25,6 +22,8 @@
       else labels.set(label.toLowerCase(), (labels.get(label.toLowerCase()) || 0) + 1);
       if ((p.affectedStatus === 'affected' || (!p.affectedStatus && p.affected)) && !(p.condition || '').trim())
         notes.push((label || 'A person') + ': affected status has no condition recorded.');
+      if (!(p.affectedStatus === 'affected' || (!p.affectedStatus && p.affected)) && typeof p.condition === 'string' && p.condition.trim())
+        notes.push((label || 'A person') + ': a condition is recorded but the status is not affected, so it is not shaded.');
       if (Boolean((p.additionalCondition || '').trim()) !== Boolean(p.additionalStatus))
         notes.push((label || 'A person') + ': enter both the second condition and its status; incomplete entries are not drawn.');
       if (p.additionalCondition && !['', 'affected', 'carrier', undefined].includes(p.additionalStatus))
@@ -74,6 +73,11 @@
     if (people.length && !people.some(p => p.proband)) notes.push('No proband is marked.');
     if (people.filter(p => p.proband).length > 1) notes.push('More than one proband is marked; verify the intended index person.');
     if (people.length && !record?.source) notes.push('Family history source is not recorded.');
+    for (const [a, b] of [...relationships.map(r => [r.a, r.b]), ...people.filter(p => !layout.assisted(p)).map(p => [p.parent1, p.parent2])])
+      if (byId.has(a) && byId.has(b) && level(byId.get(a)) !== level(byId.get(b))) {
+        const note = (byId.get(a).name || 'A person') + ' and ' + (byId.get(b).name || 'a partner') + ' are drawn in different generations; verify their relationship.';
+        if (!notes.includes(note)) notes.push(note);
+      }
     const conditions = [...new Set(affected.map(p => (p.condition || '').trim()).filter(Boolean))];
     if (conditions.length) summary.push('Recorded affected conditions: ' + conditions.join('; ') + '.');
     if (relationships.some(r => r.consanguinity)) notes.push('A relationship is recorded as consanguineous; verify the relationship and diagram.');

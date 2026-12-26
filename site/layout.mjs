@@ -58,11 +58,11 @@ export function renderPage(p) {
 <html lang="en" data-root="${root}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(p.desc)}">${p.noindex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="https://terminalbio.com/${p.path}">`}
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:type" content="website"><meta name="theme-color" content="#f1f3f3">
-${FAV}<link rel="preload" href="~google-sans-flex.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="~glass.css"></head>
+${FAV}<link rel="preload" href="~google-sans-flex.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="~glass.css">${p.head || ''}</head>
 <body>${before}
 ${mainTag(p)}
-${after}
-<script src="~search-index.js" defer></script><script src="~ui.js" defer></script></body></html>`;
+${after}${p.app || ''}
+<script src="~search-index.js" defer></script><script src="~ui.js" defer></script>${p.tail || ''}</body></html>`.replaceAll(p.plain ? ' data-liquid' : '\0', '');
   return html.replace(/"@([^"]*)"/g, (_, u) => `"${(root + u) || './'}"`).replace(/"~([^"]*)"/g, `"${root}assets/$1"`).replace(/(src|href)="\/src\/uploads\//g, `$1="${root}src/uploads/`);
 }
 

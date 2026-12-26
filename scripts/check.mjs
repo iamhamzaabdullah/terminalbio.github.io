@@ -2,7 +2,7 @@
 import {readFile,readdir,stat} from 'node:fs/promises';
 import {resolve,dirname,relative} from 'node:path';
 const out=resolve('dist');let refs=0;const bad=[];
-const files=(await readdir(out,{recursive:true})).filter(f=>f.endsWith('.html')&&!f.replace(/\\/g,'/').startsWith('p/'));
+const files=(await readdir(out,{recursive:true})).filter(f=>f.endsWith('.html'));
 for(const f of files){
  const html=await readFile(resolve(out,f),'utf8');
  if(/"[@~]/.test(html))bad.push(f+': unresolved link token');

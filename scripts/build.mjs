@@ -4,6 +4,7 @@ import {resolve,dirname} from 'node:path';
 import {buildBlog,loadPosts,latest} from './blog.mjs';
 import {renderPage,mainTag,shell,slug,esc} from '../site/layout.mjs';
 import {pages,notFound,studies} from '../site/pages.mjs';
+import {geno} from '../site/geno.mjs';
 const root=process.cwd(),out=resolve(root,'dist');
 const put=async(p,s)=>{await mkdir(dirname(p),{recursive:true});await writeFile(p,s);};
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
@@ -13,6 +14,7 @@ await cp(resolve(root,'site/assets/favicon.ico'),resolve(out,'favicon.ico'));
 for(const f of ['CNAME','.nojekyll'])await cp(resolve(root,f),resolve(out,f)).catch(e=>{if(e.code!=='ENOENT')throw e;});
 pages[0].html=pages[0].html.replace('{{latest}}',latest(await loadPosts(root)));
 for(const p of pages)await put(resolve(out,p.path,'index.html'),renderPage(p));
+await put(resolve(out,geno.path,'index.html'),renderPage(geno));
 await put(resolve(out,'404.html'),renderPage(notFound));
 const blog=await buildBlog(root,out),all=[...pages,...blog];
 
