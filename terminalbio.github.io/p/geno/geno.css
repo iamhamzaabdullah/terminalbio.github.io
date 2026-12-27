@@ -1,0 +1,98 @@
+/* geno. Colours, type, glass and controls come from the site's glass.css; this file adds the symbol guide and the workspace. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gprint{display:none}
+
+/* DOI badge, kept on this site so it loads without contacting Zenodo */
+.refs .doi{display:flex;align-items:center;width:fit-content;min-height:44px;margin:4px 0 -8px}.doi img{display:block;height:24px;width:auto}
+
+/* Symbol guide */
+.g-guide{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 var(--gap)}
+.g-guide li{border-top:1px solid var(--line);padding:26px 0 30px;display:grid;gap:18px;font-size:16px;line-height:1.35;color:var(--soft)}
+.g-guide svg{width:88px;height:77px}
+:is(.g-guide,.g-mini) svg{fill:#fff;stroke:var(--ink);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+:is(.g-guide,.g-mini) path{fill:none}:is(.g-guide,.g-mini) .fill{fill:var(--ink)}:is(.g-guide,.g-mini) .dots{stroke-dasharray:.1 6;stroke-width:2.500}
+:is(.g-guide,.g-mini) text{fill:var(--ink);stroke:none;font-size:17px;font-weight:560;text-anchor:middle}
+.g-mini{display:grid;gap:2px}.g-mini li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;font-size:15.500px;min-height:46px}.g-mini svg{width:48px;height:42px}
+
+/* Workspace */
+.in-app{overflow:hidden;padding:0!important}.in-app>:is(header.top,main,footer,.tabbar,.skip){display:none!important}
+.gapp{position:fixed;inset:0;overflow:hidden;font-size:16px}
+.gapp .round svg{width:27px;height:22px;fill:var(--ink)}
+.gtop{position:absolute;z-index:6;inset:max(14px,env(safe-area-inset-top)) 16px auto;display:flex;justify-content:space-between;gap:12px;pointer-events:none}.gtop>*{pointer-events:auto}
+.gid,.gfile{display:flex;align-items:center;height:60px;border-radius:99px;padding:0 8px;gap:4px}
+.gid{padding-right:24px}.gid b{font-size:21px;font-weight:540;letter-spacing:-.04em}.gid span{color:var(--soft);margin-left:12px;font-size:15.500px;white-space:nowrap}
+.gfile>button:not(.btn){position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:none;font-weight:460;white-space:nowrap}.gfile>button:not(.btn):hover,.gdock>button:not(.btn):hover:not(:disabled){background:var(--press)}
+.gfile .btn,.gdock .btn{min-height:44px;padding:0 20px;font-size:16px}
+#unsaved{width:8px;height:8px;border-radius:50%;background:#d98a2b}
+button:disabled{cursor:default}
+
+.gcanvas{position:absolute;inset:0;touch-action:none;cursor:grab;outline-offset:-6px;user-select:none;-webkit-user-select:none}.gcanvas.is-panning{cursor:grabbing}
+.gcanvas svg{display:block;width:100%;height:100%;font-family:"Google Sans Flex",system-ui,sans-serif}
+#view{transform-origin:0 0}#view.glide{transition:transform .5s var(--ease)}
+.g-person{cursor:pointer;outline:none}.g-halo{transition:fill .2s,stroke .2s}
+.g-person:hover .g-halo{fill:rgb(255 255 255/.6)}
+.g-person.on .g-halo{fill:#fff;filter:drop-shadow(0 10px 14px rgb(28 52 62/.18))}
+.g-person:focus-visible .g-halo{stroke:var(--focus);stroke-width:2}
+
+.gempty{position:absolute;z-index:2;inset:0;margin:auto;width:min(560px,100vw - 32px);height:fit-content;padding:clamp(26px,4vw,44px)}.gempty h2{font-size:clamp(32px,4vw,46px)}.gempty p{margin-top:16px;color:#38444a;font-size:18px;max-width:26em}
+
+.gpanel{position:absolute;z-index:4;top:90px;bottom:16px;border-radius:26px;display:flex;flex-direction:column;animation:rise .4s var(--ease)}
+.gpanel.left{left:16px;width:324px}.gpanel.right{right:16px;width:392px}
+.gpanel.bar{background:linear-gradient(150deg,rgb(255 255 255/.74),rgb(255 255 255/.56));-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6)}
+.ghead{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 14px}.ghead .seg{flex:1}.ghead h2{flex:1;font-size:27px;padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
+.gpanel .close{width:44px;height:44px;border:0;border-radius:99px;background:none;display:grid;place-items:center;flex:none}.gpanel .close:hover{background:var(--press)}
+.gpanel .seg>*{padding:0 13px;min-height:40px;font-size:15.500px}.gpanel .seg button:focus-visible{outline-offset:-3px}
+.gbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 20px;scrollbar-width:thin;scrollbar-color:rgb(12 17 19/.2) transparent}
+.gfoot{padding:14px 22px 18px;border-top:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--soft)}
+.g-h{font-size:15px;font-weight:480;letter-spacing:-.005em;color:var(--soft);margin:20px 4px 8px}.pane-g>.g-h:first-child{margin-top:8px}
+
+.people button{width:100%;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:50px;padding:6px 12px;border:0;border-radius:14px;background:none;text-align:left}
+.people button:hover{background:var(--press)}.people [aria-current]{background:rgb(255 255 255/.92);box-shadow:0 6px 18px -10px rgb(28 52 62/.3)}
+.people svg{width:24px;height:24px}.people b{font-weight:460;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.people small{color:var(--soft);font-size:14.500px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+#relationships button{grid-template-columns:minmax(0,1fr) auto}
+.swatches li{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 4px}.swatches svg{width:20px;height:20px;flex:none}
+.findings{border-top:1px solid var(--line)}.findings li{padding:12px 4px;border-bottom:1px solid var(--line);font-size:15.500px;line-height:1.45}.findings button{border:0;padding:0;background:none;text-align:left;text-decoration:underline;text-decoration-color:rgb(12 17 19/.25);text-underline-offset:3px}
+.findings+.hint{margin-top:16px;display:grid;gap:8px}.flag{padding:14px 16px;border-radius:16px;background:#fbf0df;font-size:15.500px;line-height:1.45;margin-bottom:12px}
+
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px 12px}
+.quick button{min-height:44px;border:0;border-radius:14px;background:rgb(255 255 255/.7);box-shadow:inset 0 0 0 1px rgb(12 17 19/.08);font-size:15px;font-weight:460;padding:0}.quick button:hover{background:#fff}
+#form .seg{position:sticky;top:-4px;z-index:3;background:rgb(233 238 239/.94);margin:0 -2px 14px}
+.pane-g,.fields,.fold>div,#couple-more{display:grid;gap:16px}#ft-people-p,#ft-key-p,#ft-record-p{display:block}
+.f{display:grid;gap:6px;font-weight:460;font-size:15px}.f small,.hint{font-weight:400;font-size:14px;line-height:1.45;color:var(--soft)}
+.f :is(input,select,textarea){width:100%;min-height:46px;padding:10px 14px;border:0;border-radius:13px;background:rgb(255 255 255/.72);box-shadow:inset 0 0 0 1px rgb(12 17 19/.11);font-size:16px;font-weight:400;line-height:1.4;-webkit-appearance:none;appearance:none}
+.f textarea{resize:vertical}.f select{padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23525c60' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 10 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:22px;text-overflow:ellipsis}
+.f :is(input,select,textarea):focus{outline:0;background-color:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+.pairf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}.pairf+.hint{margin-top:-8px}
+.btn.small{min-height:46px;font-size:15px;padding:0 14px;border-radius:13px}
+.choice{border:0;margin:0;padding:0}.choice legend{padding:0;margin-bottom:6px;font-weight:460;font-size:15px}.choice>div{display:flex;gap:6px}.choice label{flex:1 1 auto;position:relative}.choice input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.choice span{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 8px;border-radius:99px;background:var(--press);font-size:15px;font-weight:460}.choice svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.600}.choice input:checked+span{background:var(--ink);color:#fff}.choice input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.sws{border-radius:16px;background:rgb(255 255 255/.5);box-shadow:inset 0 0 0 1px rgb(12 17 19/.07)}.gapp .sw,.gdialog .sw{min-height:50px;font-size:16px;font-weight:460}
+.fold{border-top:1px solid var(--line)}.fold+.fold{margin-top:-16px}.fold summary{display:flex;justify-content:space-between;align-items:center;min-height:54px;font-weight:460}.fold>div{padding-bottom:20px}
+.couple{border-top:1px solid var(--line);margin-top:2px;padding-top:18px}.couple .g-h,.pane-g>.g-h{margin-left:0}.couple #couple-more{margin-top:16px}
+.link{border:0;background:none;padding:0;min-height:44px;justify-self:start;font-weight:460;color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgb(12 17 19/.2)}.link:hover{color:var(--ink)}.link.danger{color:#9a2f2f;margin-top:18px}
+#error:empty,.err:empty{display:none}#error,.err{color:#9a2f2f;font-size:15px;line-height:1.45;margin-bottom:12px}
+
+.gdock{position:absolute;z-index:3;left:0;right:0;margin:auto;bottom:max(16px,env(safe-area-inset-bottom));width:fit-content;height:60px;padding:0 8px;border-radius:99px;display:flex;align-items:center;gap:2px}
+.gdock>button:not(.btn){position:relative;min-width:44px;height:44px;padding:0;border:0;border-radius:99px;background:none;display:grid;place-items:center;font-weight:460;font-size:15px}.gdock>button:disabled{opacity:.32}.gdock #zoom-reset{min-width:58px;font-variant-numeric:tabular-nums}
+.gdock [aria-expanded=true]{background:rgb(255 255 255/.85)!important;box-shadow:0 1px 4px rgb(28 52 62/.14)}
+.gdock .sep{width:1px;height:24px;margin:0 6px;background:var(--line);flex:none}.gdock .btn .ic{width:18px;height:18px;margin-left:-4px}.gdock .btn{margin-left:4px}
+#flags{position:absolute;right:7px;top:7px;width:9px;height:9px;border-radius:50%;background:#d98a2b;box-shadow:0 0 0 2px #f6f8f8}
+.gtoast{position:absolute;z-index:7;left:0;right:0;margin:auto;top:18px;width:fit-content;max-width:calc(100vw - 32px);border-radius:24px;padding:14px 22px;display:flex;align-items:center;gap:16px;background:rgb(12 17 19/.88)!important;color:#fff;line-height:1.4;animation:rise .35s var(--ease)}.gtoast::before{display:none}.gtoast button{border:0;background:none;font-weight:520;min-height:32px;padding:0 4px;color:#fff;text-decoration:underline;text-underline-offset:4px}
+.gdialog{width:min(480px,100vw - 24px);border-radius:28px}.gdialog form{padding:30px 28px 24px;display:grid;gap:16px;overflow-y:auto}.gdialog h2{font-size:32px}.gdialog p:not(.err){color:#38444a}.gdialog .acts{margin-top:8px}.gdialog .err{margin:0}.gdialog .sw{padding:0 4px}
+
+/* The dock centres in the space the panels leave */
+@media(min-width:1001px){.gapp.l .gdock{left:340px}.gapp.r .gdock{right:408px}}
+@media(min-width:1001px) and (max-width:1320px){.gapp.l.r .gdock .sep,.gapp.l.r .gdock #zoom-reset,.gapp.l.r .gdock .btn span{display:none}.gapp.l.r .gdock .btn{padding:0 14px}.gapp.l.r .gdock .btn .ic{margin:0}}
+@media(max-width:1000px){
+  .gpanel,.gpanel.left,.gpanel.right{left:10px;right:10px;width:auto;top:auto;bottom:max(10px,env(safe-area-inset-bottom));height:min(62dvh,620px);max-width:560px;margin:auto}
+  .gapp:is(.l,.r) .gdock{display:none}.gtoast{top:84px}
+  .g-guide{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .gtop{inset-inline:10px;gap:8px}.gid,.gfile{height:56px;padding:0 6px}.gid{padding-right:16px}.gid span{display:none}.gfile span{display:none}.gfile>button:not(.btn){padding:0;width:44px;justify-content:center}#unsaved{position:absolute;right:7px;top:8px}.gfile .btn{padding:0;width:46px}
+  .gdock{width:auto;left:10px;right:10px;justify-content:space-between;padding:0 6px}.gdock .sep,.gdock #zoom-reset,.gdock .btn span{display:none}.gdock .btn{padding:0 14px}.gdock .btn .ic{margin:0}
+  .g-guide{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .acts .btn{flex:1 1 40%}.gempty .acts{display:grid}.gdialog{margin:auto auto 12px}
+}
+@media (prefers-reduced-transparency:reduce){.gpanel.bar{background:#fafbfb}}
+@media (forced-colors:active){.gpanel,.gdock,.gid,.gfile{border:1px solid CanvasText}}
+@media print{body>*{display:none!important}.gprint{display:block!important;font-size:20px}}
