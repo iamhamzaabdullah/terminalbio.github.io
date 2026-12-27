@@ -35,13 +35,15 @@ Structured fields record parentage context, multiple birth, pregnancy outcome, r
 
 Up to three additional conditions can be recorded with affected or reported-carrier status. Each named condition has one shade across the family, listed in the key and written under each symbol. Symbols are divided into ordered sections; hatching marks a reported carrier. Shades repeat after six conditions, which is flagged. This is a limited representation, not a validated interpretation of carrier status or a full multi-condition system. Free-text conditions are not shaded. Review all symbol meanings and the legend before use.
 
+Cite geno: H. Abdullah, geno: Pedigree documentation workspace. (Nov. 01, 2026). Zenodo. doi: 10.5281/zenodo.23851996. The page shows `doi.svg`; the report draws the same badge in `pdf.js`. Change both, and `CITATION.cff`, if the DOI changes.
+
 Pedigree nomenclature reference: Bennett RL, Steinhaus French K, Resta RG, Austin J. Standardized pedigree nomenclature update centered on sex and gender inclusivity: NSGC practice resource. J Genet Couns. 2022;31:1238–1248. doi:10.1002/jgc4.1621; correction doi:10.1002/jgc4.2020.
 
 See [SYMBOL-ACCEPTANCE.md](SYMBOL-ACCEPTANCE.md) for the current symbol-by-symbol engineering checklist and outstanding cases.
 
 ## Evidence still required
 
-Independent genetic-counselor review of representative and difficult cases, accessibility and cross-browser testing, clinically reviewed symbol and layout acceptance criteria, security assessment, institutional approvals, regulatory analysis by jurisdiction, and formal release/version/DOI work remain outstanding. No professional society or institution has approved or endorsed this software.
+Independent genetic-counselor review of representative and difficult cases, accessibility and cross-browser testing, clinically reviewed symbol and layout acceptance criteria, security assessment, institutional approvals, regulatory analysis by jurisdiction, and formal versioned releases remain outstanding. No professional society or institution has approved or endorsed this software.
 
 ## Verification performed
 

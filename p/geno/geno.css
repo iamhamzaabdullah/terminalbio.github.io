@@ -2,6 +2,9 @@
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .gprint{display:none}
 
+/* DOI badge, kept on this site so it loads without contacting Zenodo */
+.refs .doi{display:flex;align-items:center;width:fit-content;min-height:44px;margin:4px 0 -8px}.doi img{display:block;height:24px;width:auto}
+
 /* Symbol guide */
 .g-guide{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 var(--gap)}
 .g-guide li{border-top:1px solid var(--line);padding:26px 0 30px;display:grid;gap:18px;font-size:16px;line-height:1.35;color:var(--soft)}

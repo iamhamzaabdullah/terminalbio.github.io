@@ -38,6 +38,15 @@ window.genoExportPDF = async function ({ people, relationships, record = {} }, w
     pdf.addImage(canvas.toDataURL('image/jpeg', .93), 'JPEG', 0, 0, 297, 210);
     pdf.setFont('DejaVu'); pdf.setFontSize(9.4);
     for (const item of layer) pdf.text(item.text, item.x * 297 / W, item.y * 210 / H, { renderingMode: 'invisible' });
+    for (const { text: url, link } of layer) if (link) pdf.link(link[0] * 297 / W, link[1] * 210 / H, link[2] * 297 / W, link[3] * 210 / H, { url });
+  }
+  /* The DOI badge, drawn here and linked to the Zenodo record. */
+  const DOI = '10.5281/zenodo.23851996';
+  function badge() {
+    const h = 28, top = y - 12, x = left(); font(16, 520); const a = ctx.measureText('DOI').width + 22, b = ctx.measureText(DOI).width + 24;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x, top, a + b, h, 5); ctx.clip(); ctx.fillStyle = '#555'; ctx.fillRect(x, top, a, h); ctx.fillStyle = '#0071b3'; ctx.fillRect(x + a, top, b, h); ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.fillText('DOI', x + 11, top + 20); ctx.fillText(DOI, x + a + 12, top + 20);
+    layer.push({ text: 'https://doi.org/' + DOI, x: x + a + 12, y: top + 20, link: [x, top, a + b, h] }); y = top + h + 34;
   }
   function ensure(space) { if (y + space <= bottom) return; if (col < cols - 1) { col++; y = 122; } else { finish(); start(); } }
   function wrap(value, maxWidth) {
@@ -152,9 +161,10 @@ window.genoExportPDF = async function ({ people, relationships, record = {} }, w
     for (const item of review.summary || []) text(item, { size: 17, after: 2 });
     for (const item of review.notes || []) text(item, { size: 17, after: 2 });
   }
+  ensure(320); // keeps the heading with the citation and references
   heading('Notes and references');
-  text('Citation: Abdullah H. geno: Pedigree documentation workspace [software]. terminalbio.', { size: 17, after: 1 });
-  text('Zenodo (latest DOI): https://zenodo.org/badge/latestdoi/1441464136', { size: 17, after: 4 });
+  text('Cite geno: H. Abdullah, geno: Pedigree documentation workspace. (Nov. 01, 2026). Zenodo. doi: ' + DOI, { size: 17, after: 0 });
+  badge();
   text('Reference: Hastings RJ, Moore S, Chia N, editors. ISCN 2024. Karger; 2024. doi:10.1159/isbn.978-3-318-07331-7. See also the published erratum (2025).', { size: 17, after: 4 });
   text('Bennett RL, Steinhaus French K, Resta RG, Austin J. Standardized pedigree nomenclature update centered on sex and gender inclusivity: NSGC practice resource. J Genet Couns. 2022;31:1238–1248. doi:10.1002/jgc4.1621. See correction doi:10.1002/jgc4.2020.', { size: 17, after: 4 });
   text('geno supports pedigree documentation; it does not validate ISCN nomenclature, interpret genetic findings or provide a diagnosis. Verify the pedigree and findings against the source report and current professional guidance. Clinical decisions remain the responsibility of qualified professionals.', { size: 17 });
