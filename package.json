@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "npm run build && node scripts/check.mjs",
-    "test": "node --test scripts/blog.test.mjs scripts/geno-analysis.test.cjs scripts/geno-conditions.test.cjs scripts/geno-crypto.test.mjs scripts/geno-layout.test.cjs scripts/geno-routing.test.cjs",
+    "test": "node --test scripts/blog.test.mjs scripts/console.test.mjs scripts/geno-analysis.test.cjs scripts/geno-conditions.test.cjs scripts/geno-crypto.test.mjs scripts/geno-layout.test.cjs scripts/geno-routing.test.cjs",
     "start": "npm run build && npx --yes serve dist"
   },
   "dependencies": {

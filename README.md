@@ -26,6 +26,7 @@ Pushing to `main` deploys `dist/` through `.github/workflows/deploy-pages.yml`. 
 | `site/assets/ui.js` | Tabs, search, study finder, sharing sketch, contact form |
 | `content/posts/` | Blog articles, edited through Pages CMS (guide at `/admin/`) |
 | `p/geno/`, `site/geno.mjs` | geno, the pedigree workspace: its code, and its page |
+| `site/console/`, `scripts/console.mjs` | The ARCARUPA Nusantara console, built to `/arcarupa/console/`. To update it, replace `index.html`. Fill all four values in `study.json` to remove the training-only notice |
 
 In page HTML, `"@path/"` is an internal link and `"~file"` is an asset. The build turns both into relative URLs.
 
