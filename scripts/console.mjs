@@ -17,7 +17,16 @@ export function dressConsole(html,study={},{assets='../../assets/',home='../'}={
  swap('</style>\n</head>',`@font-face{font-family:"Google Sans Flex";src:url("${assets}google-sans-flex.woff2") format("woff2");font-weight:1 1000;font-display:swap}
 .home{display:flex;flex:0 0 auto;border-radius:8px}
 .home:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
-@media(max-width:700px){.home{order:0;padding:10px 6px;margin:-10px -6px}}
+@media(max-width:700px){
+.bar{border-radius:28px;padding:12px;gap:10px 8px}
+.home{order:0;padding:10px 6px;margin:-10px -6px -10px 0}
+.brand{margin-right:auto}
+.who{margin:0}
+#who-id{max-width:54px;overflow:hidden;white-space:nowrap}
+.steps{padding:0;gap:0;scroll-snap-type:x mandatory;border-radius:99px}
+.steps button{scroll-snap-align:start}
+}
+@media(max-width:389px){.brand span{display:none}}
 #signin-card,#p-capture>.card{margin-top:var(--gap)}
 .demo-note{margin:14px 0 4px;padding:13px 20px;border-radius:var(--r-sm);background:rgb(180 67 46/.075);border:1px solid rgb(180 67 46/.22);color:#6d2a1c;font-size:15px}
 </style>
