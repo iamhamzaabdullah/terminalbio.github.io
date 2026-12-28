@@ -92,6 +92,22 @@ static float map(V p,int*m,int exact){
   d=sm(d,cap(p,v(0,-.55f,-.22f),v(0,-1.15f,-.28f),.31f,.33f),.24f);
   d=sm(d,ell(p,v(0,-1.60f,-.30f),v(1.06f,.40f,.46f)),.36f);
   if(m)*m=4;return d*.62f;}
+ if(F==12){ // health card: two rounded glass plates, a chip and contactless arcs
+  d=9;for(int k=0;k<2;k++){V q=k?v(p.x*.993f+p.y*.12f-.26f,p.y*.993f-p.x*.12f-.24f,p.z+.62f):p;
+   float ax=fabsf(q.x)-1.58f+.17f,ay=fabsf(q.y)-1.0f+.17f;float e2=sqrtf(mx(ax,0)*mx(ax,0)+mx(ay,0)*mx(ay,0))+mn(mx(ax,ay),0)-.17f,z=fabsf(q.z)-.045f;
+   float e=sqrtf(mx(e2,0)*mx(e2,0)+mx(z,0)*mx(z,0))+mn(mx(e2,z),0)-.03f;int mm=k?2:1;
+   if(!k){float cx=fabsf(q.x+1.0f)-.17f,cy=fabsf(q.y-.12f)-.125f,cz=fabsf(q.z-.05f)-.05f;float c=sqrtf(mx(cx,0)*mx(cx,0)+mx(cy,0)*mx(cy,0)+mx(cz,0)*mx(cz,0))+mn(mx(cx,mx(cy,cz)),0)-.06f;e=mx(e,.02f-c);if(c<e){e=c;mm=3;}
+    for(int i=0;i<3;i++){float r=.16f+.17f*i,X=q.x-.78f,Y=q.y-.12f,l=sqrtf(X*X+Y*Y),an=atan2f(Y,X),A0=.80f,D;if(fabsf(an)<A0)D=fabsf(l-r);else{float ex=X-r*cosf(A0),ey=fabsf(Y)-r*sinf(A0);D=sqrtf(ex*ex+ey*ey);}
+     float g=sqrtf(D*D+(q.z-.085f)*(q.z-.085f))-.040f;if(g<e){e=g;mm=2;}}
+    for(int i=0;i<2;i++){float l1=i?.45f:.78f;float g=cap(q,v(-1.18f,-.46f-.20f*i,.085f),v(-1.18f+l1,-.46f-.20f*i,.085f),.036f,.036f);if(g<e){e=g;mm=0;}}}
+   if(e<d){d=e;M=mm;}}
+  if(m)*m=M;return d*.9f;}
+ if(F==13){ // network: a core, its validators, and the links between them
+  float o=ln(p);d=fabsf(o-.62f)-.05f;M=0;float n=o-.34f;if(n<d){d=n;M=3;}
+  for(int i=0;i<nb;i++){V c=BL[i],u=nm(c);float e=ln(sb(p,c))-BR[i];if(e<d){d=e;M=BM[i];}
+   e=cap(p,ml(u,.64f),c,.040f,.034f);if(e<d-.01f)M=0;d=sm(d,e,.05f);
+   if(i<7){V b=BL[(i+1)%7];e=cap(p,c,b,.026f,.026f);if(e<d-.01f)M=2;d=sm(d,e,.04f);}}
+  if(m)*m=M;return d*.88f;}
  if(F==6){V c=v(.86f,.50f,.42f);float body=ln(v(p.x*.98f,p.y,p.z))-1.18f*(1+.035f*nz(ml(p,1.5f)));float k=.09f,g=.70f-ln(sb(p,c));float h=cl(.5f-.5f*(body-g)/k,0,1);d=mix(body,g,h)+k*h*(1-h);M=0;
   float b=ln(sb(p,v(.98f,.57f,.48f)))-.60f;if(b<d){d=b;M=3;}static const V sm_[5]={{-1.55f,.75f,.3f},{-1.25f,-1.0f,.5f},{1.55f,-.75f,.2f},{-.35f,1.42f,.2f},{.62f,-1.38f,.3f}};static const float r_[5]={.17f,.12f,.20f,.13f,.09f};for(int i=0;i<5;i++){float e=ln(sb(p,sm_[i]))-r_[i];if(e<d){d=e;M=i%2+1;}}
   if(m)*m=M;return d*.9f;}
@@ -154,7 +170,9 @@ int main(int c,char**a){ // form W H AA zoom cx cy rx ry rz t0 nframes total
  F=atoi(a[1]);W=atoi(a[2]);H=atoi(a[3]);AA=atoi(a[4]);Z=atof(a[5]);CX=atof(a[6]);CY=atof(a[7]);RX=atof(a[8]);RY=atof(a[9]);RZ=atof(a[10]);HL=c>14?atoi(a[14]):0;int f0=atoi(a[11]),nf=atoi(a[12]),tot=atoi(a[13]);
  if(F==1)for(nb=0;nb<18;){V p=v(R()*2.6f-1.3f,R()*2.6f-1.3f,R()*2-1);float r=.055f+.09f*R();float l=ln(p);if(l+r>1.26f||ln(sb(p,v(.16f,.1f,0)))-r<.68f)continue;int ok=1;for(int i=0;i<nb;i++)if(ln(sb(p,BL[i]))<r+BR[i]+.07f)ok=0;if(!ok)continue;BL[nb]=p;BR[nb]=r;BM[nb++]=nb%6==0?3:nb%2+1;}
  if(F==4){sd=5;for(nb=0;nb<27;){int k=nb%3;float x=(int)(R()*5-2.001f)*.44f,z=(int)(R()*5-2.001f)*.44f;V p=v(x,(k-1)*.62f,z);int ok=1;for(int i=0;i<nb;i++)if(ln(sb(p,BL[i]))<.3f)ok=0;if(!ok)continue;BL[nb]=p;BR[nb]=.125f+.05f*R();BM[nb]=nb%7==0?3:nb%2+1;nb++;}}
- if(F>=7){grid=malloc(sizeof(float)*GN*GN*GN);
+ if(F==13)for(nb=0;nb<11;nb++){if(nb<7){float t=nb*TAU/7;BL[nb]=v(1.62f*cosf(t),.34f*sinf(t*2+.6f),1.50f*sinf(t));BR[nb]=.20f+.06f*(nb%3);BM[nb]=nb%3==0?1:nb%3==1?0:2;}
+  else{static const V e[4]={{.35f,1.35f,.25f},{-.75f,1.10f,-.55f},{-.30f,-1.35f,.30f},{.90f,-1.05f,-.35f}};BL[nb]=e[nb-7];BR[nb]=.15f+.03f*(nb%2);BM[nb]=nb==8?3:1;}}
+ if(F>=7&&F<=10){grid=malloc(sizeof(float)*GN*GN*GN);
   if(F==7){curve(fr,150,.135f,mr);K=.02f;for(int i=0;i<30;i++){float t=(i+.5f)/30;V p=fr(t);V q=ml(p,.70f);sg[ns++]=(S){p,q,.045f,.045f,i%6==0?3:2};sg[ns++]=(S){q,ad(q,v(.001f,0,0)),.078f,.078f,i%6==0?3:2};}}
   if(F==8){curve(fx,150,.125f,ma);K=.05f;for(int i=0;i<15;i++){float t=.42f*(i+.5f)/15;V p=fx(t),q=fx(1-t),h=ml(ad(p,q),.5f);sg[ns++]=(S){p,h,.052f,.05f,2};sg[ns++]=(S){h,q,.05f,.052f,i%4==1?3:2};}}
   if(F==9){curve(fc,520,.072f,mc);curve(fi,20,.085f,m1);curve(fj,20,.085f,m2);K=.02f;}

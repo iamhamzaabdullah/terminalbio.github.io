@@ -132,6 +132,54 @@
     box.addEventListener('change', run); run();
   }
 
+  /* Kuiper core loop: real AES-256-GCM and SHA-256 on a made-up record, held in memory only */
+  function initLoop(scope) {
+    const box = $('[data-loop]', scope); if (!box || box.dataset.live) return; box.dataset.live = 1;
+    const E = k => $('[data-' + k + ']', box), go = $('[data-do=next]', box), bad = $('[data-do=tamper]', box), again = $('[data-do=reset]', box), web = window.crypto && crypto.subtle;
+    if (!web) { E('say').textContent = 'This sketch needs a secure connection.'; E('why').textContent = 'Open this page over https to run it.'; go.disabled = true; return; }
+    const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), sha = async d => hex(await crypto.subtle.digest('SHA-256', typeof d === 'string' ? new TextEncoder().encode(d) : d));
+    const RECORD = [['Allergy', 'Penicillin'], ['Medicine', 'Metformin 500 mg, twice daily'], ['Last result', 'HbA1c 6.9 percent']];
+    let key, iv, file, mark, chain, step, altered, busy = false, run = 0;
+    const node = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+    async function add(type, text, data) {
+      const prev = chain.length ? chain[chain.length - 1].hash : '0'.repeat(64), hash = await sha(prev + type + text + (data || ''));
+      chain.push({ type, text, hash });
+      const li = node('li'); li.append(node('b', '', type), node('span', 'soft', text), node('code', '', hash.slice(0, 10) + ' follows ' + prev.slice(0, 10))); E('chain').append(li);
+    }
+    const seen = (nodes, state) => { const c = E('clinic'); c.className = state || ''; c.replaceChildren(...nodes); };
+    const cipher = () => { E('cipher').textContent = hex(file).slice(0, 224); };
+    function say(n, h, why, label) { E('step').textContent = n; E('say').textContent = h; E('why').textContent = why; go.textContent = label; bad.disabled = altered || (step !== 2 && step !== 3); again.disabled = step === 0; again.hidden = step > 3; E('live').textContent = h + ' ' + why; }
+    async function reset() {
+      const r = ++run; step = 0; altered = false; chain = []; E('chain').replaceChildren(); seen([node('p', 'soft', 'Nothing yet.')]);
+      const k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']), v = crypto.getRandomValues(new Uint8Array(12)), f = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: v }, k, new TextEncoder().encode(JSON.stringify(RECORD))));
+      if (r !== run) return; key = k; iv = v; file = f; mark = await sha(file); cipher(); await add('Write', 'Record fingerprint ' + mark.slice(0, 10), mark);
+      say('Step 1 of 4', 'Tap the card at the clinic.', 'The card holds a key, not the record. Tapping it asks to open one.', 'Tap the card'); E('live').textContent = '';
+    }
+    async function read() {
+      if (await sha(file) !== mark) {
+        seen([node('b', '', 'Refused'), node('p', '', 'The stored file no longer matches its fingerprint. Nothing is shown, and the clinic is told why.')], 'stop'); await add('Refused', 'Fingerprint did not match');
+        step = 9; return say('Integrity check', 'The change was caught.', 'One altered byte gives a completely different fingerprint, so a changed record can never pass as the original.', 'Start again');
+      }
+      const rec = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, file))), dl = node('dl', 'rows');
+      rec.forEach(([k, v]) => { const d = node('div', 'k'); d.append(node('dt', '', k), node('dd', '', v)); dl.append(d); }); seen([dl], 'ok'); await add('Read', 'Sample Clinic opened the record');
+      step = 3; say('Step 4 of 4', 'The record opens, and proves itself.', 'Its fingerprint matches the chain. The patient can see who read it, and can end access at any time.', 'Withdraw access');
+    }
+    async function next() {
+      if (step === 0) { box.classList.remove('tapped'); void box.offsetWidth; box.classList.add('tapped'); step = 1; seen([node('p', 'soft', 'Sample Clinic is waiting for permission.')]); return say('Step 2 of 4', 'The patient is asked.', 'Sample Clinic wants to read allergies, medicines and the last result, for one day.', 'Allow for one day'); }
+      if (step === 1) { step = 2; await add('Grant', 'Sample Clinic, three sections, one day'); seen([node('p', 'soft', 'Permission given. Ready to read.')]); return say('Step 3 of 4', 'Permission is on the chain.', 'Now read the record, or alter the stored file first and see what happens.', 'Read the record'); }
+      if (step === 2) return read();
+      if (step === 3) { step = 4; await add('Revoke', 'Sample Clinic’s access ended'); seen([node('p', 'soft', 'Access has ended. The record is closed.')]); return say('Done', 'Access is withdrawn.', 'The clinic can no longer open the record. The history of who saw it remains.', 'Start again'); }
+      return reset();
+    }
+    const guard = f => async () => { if (busy) return; busy = true; try { await f(); } finally { busy = false; } };
+    go.addEventListener('click', guard(next)); again.addEventListener('click', guard(async () => { await reset(); go.focus({ preventScroll: true }); }));
+    bad.addEventListener('click', guard(async () => {
+      file[7] ^= 1; altered = true; cipher(); seen([node('p', 'soft', 'Someone has changed one byte of the stored file.')]); step = 2;
+      say('One byte altered', 'Will anyone notice?', 'The encrypted file has been changed behind everyone’s back. Try to read it.', 'Read the record'); go.focus({ preventScroll: true });
+    }));
+    guard(reset)();
+  }
+
   /* Contact composer: builds an email draft, never claims to send it */
   function initCompose(scope) {
     const f = $('[data-compose]', scope); if (!f || f.dataset.live) return; f.dataset.live = 1;
@@ -166,7 +214,7 @@
   sheet('menu'); const finder = sheet('search');
   if (finder) {
     const input = $('input', finder), list = $('[data-results]', finder), all = window.TB_INDEX || [];
-    const start = ['biocompute/', 'arcarupa/', 'xira3/', 'p/geno/', 'arcarupa/console/', 'kuiperhealth/', 'contact/'];
+    const start = ['biocompute/', 'arcarupa/', 'xira3/', 'p/geno/', 'arcarupa/console/', 'kuiperhealth/', 'kuiperhealth/ecosystem/', 'contact/'];
     const run = () => {
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
       const score = e => words.reduce((n, w) => n + (e.t.toLowerCase().includes(w) ? 3 : 0) + (e.t.toLowerCase().startsWith(w) ? 2 : 0), 0) + (e.k === 'Page' ? 1 : 0);
@@ -186,7 +234,7 @@
   }
 
   function boot(main) {
-    initTabs(main); initStudies(main); initShare(main); initCompose(main);
+    initTabs(main); initStudies(main); initShare(main); initLoop(main); initCompose(main);
     $$('.hero', main).forEach(film);
     requestAnimationFrame(() => { $$('.seg,.chips').forEach(thumb); $$('[data-liquid]').forEach(liquid); });
   }

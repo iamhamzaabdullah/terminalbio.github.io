@@ -18,6 +18,7 @@ Pushing to `main` deploys `dist/` through `.github/workflows/deploy-pages.yml`. 
 | Path | What it holds |
 | --- | --- |
 | `site/pages.mjs` | All page copy |
+| `site/kuiper.mjs` | Kuiper Health: all ten pages, the ecosystem map and the core-loop sketch |
 | `site/studies.json` | The 30 XIRA3 studies, each with a type, a field and, where work has begun, a state |
 | `site/layout.mjs` | Header, tab bar, footer, icons and reusable blocks |
 | `site/assets/glass.css` | The whole design system, in one file |
