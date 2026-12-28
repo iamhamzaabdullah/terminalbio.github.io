@@ -31,7 +31,7 @@ await put(resolve(out,'assets/search-index.js'),indexJs);
 
 // Old addresses keep working.
 for(const [from,to] of [...['about','applications','contact','models','platform','research','xira3','xira40'].map(n=>[n+'.html',n+'/']),['keplerhealth.html','kuiperhealth/'],['keplerhealth/index.html','kuiperhealth/']]){
- await put(resolve(out,from),`<!doctype html><html lang="en"><meta charset="utf-8"><title>Moved</title><link rel="icon" href="/favicon.ico"><meta http-equiv="refresh" content="0;url=/${to}"><link rel="canonical" href="https://terminalbio.com/${to}"><p>This page moved to <a href="/${to}">terminalbio.com/${to}</a>.</p></html>`);
+ await put(resolve(out,from),`<!doctype html><html lang="en"><meta charset="utf-8"><title>Moved</title><link rel="icon" href="/favicon.ico"><script src="/assets/lock.js"></script><meta http-equiv="refresh" content="0;url=/${to}"><link rel="canonical" href="https://terminalbio.com/${to}"><p>This page moved to <a href="/${to}">terminalbio.com/${to}</a>.</p></html>`);
 }
 const live=all.filter(p=>!p.noindex);
 await put(resolve(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+live.map(p=>`<url><loc>https://terminalbio.com/${p.path}</loc></url>`).join('')+'</urlset>');

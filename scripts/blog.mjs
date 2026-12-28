@@ -4,7 +4,9 @@ import {marked} from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import {renderPage,hero,sec} from '../site/layout.mjs';
 export const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function renderBody(body){return sanitizeHtml(marked.parse(body),{allowedTags:sanitizeHtml.defaults.allowedTags.concat(['img']),allowedAttributes:{...sanitizeHtml.defaults.allowedAttributes,img:['src','alt','title','width','height'],a:['href','title']},allowedSchemes:['https','http','mailto'],allowProtocolRelative:false});}
+// The page title is the only h1, so an article that starts its sections with # moves down one level. Blank corner cells are not headers.
+const tidy=h=>(/<h1[\s>]/.test(h)?h.replace(/<(\/?)h([1-5])(?=[\s>])/g,(_,c,n)=>`<${c}h${+n+1}`):h).replace(/<th([^>]*)>\s*<\/th>/g,'<td$1></td>');
+export function renderBody(body){return tidy(sanitizeHtml(marked.parse(body),{allowedTags:sanitizeHtml.defaults.allowedTags.concat(['img']),allowedAttributes:{...sanitizeHtml.defaults.allowedAttributes,img:['src','alt','title','width','height'],a:['href','title']},allowedSchemes:['https','http','mailto'],allowProtocolRelative:false}));}
 export function validatePost(p,file){
  const slug=basename(file,'.json');
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error('Article filename must use lowercase words and hyphens: '+file);
@@ -23,7 +25,7 @@ export async function loadPosts(root){
 }
 // The editor's alt text sometimes carries caption markup; screen readers should not hear asterisks.
 const alt=t=>escape(String(t||'').replace(/^\*+|\*+$/g,''));
-const card=(p,h='h2')=>`<a class="post" href="@blog/${p.slug}/"><div class="cover">${p.cover?`<img loading="lazy" src="${escape(p.cover)}" alt="${alt(p.cover_alt)}">`:'<img loading="lazy" src="~h-molecule.webp" alt="">'}</div><div class="txt"><${h}>${escape(p.title)}</${h}><p>${escape(p.excerpt)}</p><span class="soft">${escape(p.author)}, ${escape(day(p))}</span></div></a>`;
+const card=(p,h='h2')=>`<a class="post" href="@blog/${p.slug}/"><div class="cover">${p.cover?`<img loading="lazy" src="${escape(p.cover)}" alt="${alt(p.cover_alt)}">`:'<img loading="lazy" src="~h-pedigree.webp" alt="">'}</div><div class="txt"><${h}>${escape(p.title)}</${h}><p>${escape(p.excerpt)}</p><span class="soft">${escape(p.author)}, ${escape(day(p))}</span></div></a>`;
 export const latest=posts=>posts.length?sec('Latest','Findings, methods and ideas in biological computation.',`<div class="posts">${posts.slice(0,2).map(p=>card(p,'h3')).join('')}</div>`):'';
 export function blogPages(posts){
  const cards=posts.map(p=>card(p)).join('');

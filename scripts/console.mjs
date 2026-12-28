@@ -11,26 +11,12 @@ export function dressConsole(html,study={},{assets='../../assets/',home='../'}={
  const v=k=>String(study[k]??'').trim();
  const ready=['ethicsCommittee','protocolNumber','dataController','contact'].every(v);
  swap('<html lang="id">','<html lang="en">');
- swap('<link rel="manifest"',`<meta name="robots" content="noindex,nofollow">
+ swap('<link rel="manifest"',`<meta name="robots" content="noindex,nofollow"><meta name="description" content="The ARCARUPA Nusantara acquisition console, open for training and demonstration."><meta property="og:title" content="ARCARUPA Nusantara acquisition console"><meta property="og:description" content="Open for training and demonstration only."><meta property="og:image" content="https://terminalbio.com/assets/share/arcarupa-console.jpg"><meta name="twitter:card" content="summary_large_image">
+<script src="${assets}lock.js"></script>
 <link rel="icon" href="${assets}favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="${assets}favicon.svg">
 <link rel="manifest"`);
- swap('</style>\n</head>',`@font-face{font-family:"Google Sans Flex";src:url("${assets}google-sans-flex.woff2") format("woff2");font-weight:1 1000;font-display:swap}
-.home{display:flex;flex:0 0 auto;border-radius:8px}
-.home:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
-@media(max-width:700px){
-.bar{border-radius:28px;padding:12px;gap:10px 8px}
-.home{order:0;padding:10px 6px;margin:-10px -6px -10px 0}
-.brand{margin-right:auto}
-.who{margin:0}
-#who-id{max-width:54px;overflow:hidden;white-space:nowrap}
-.steps{padding:0;gap:0;scroll-snap-type:x mandatory;border-radius:99px}
-.steps button{scroll-snap-align:start}
-}
-@media(max-width:389px){.brand span{display:none}}
-#signin-card,#p-capture>.card{margin-top:var(--gap)}
-.demo-note{margin:14px 0 4px;padding:13px 20px;border-radius:var(--r-sm);background:rgb(180 67 46/.075);border:1px solid rgb(180 67 46/.22);color:#6d2a1c;font-size:15px}
-</style>
-</head>`);
+ // console.css carries the site's design system over the console's own styles.
+ swap('</style>\n</head>','</style>\n<link rel="stylesheet" href="console.css">\n</head>');
  // The mark leads back to the project page.
  const open='<div class="bar">\n      <svg class="mark"',i=html.indexOf(open);
  if(i<0)throw Error('Console changed: header mark not found');
@@ -60,7 +46,9 @@ export async function buildConsole(root,out){
  const {html,ready}=dressConsole(await readFile(resolve(src,'index.html'),'utf8'),JSON.parse(await readFile(resolve(src,'study.json'),'utf8')));
  await mkdir(to,{recursive:true});
  await writeFile(resolve(to,'index.html'),html);
+ await cp(resolve(src,'console.css'),resolve(to,'console.css'));
  await cp(resolve(src,'manifest.webmanifest'),resolve(to,'manifest.webmanifest'));
+ await cp(resolve(src,'vision'),resolve(to,'vision'),{recursive:true});
  await cp(resolve(src,'icons'),resolve(to,'icons'),{recursive:true});
  console.log(`Console built: ${ready?'study details filled in':'training and demonstration only (site/console/study.json is incomplete)'}.`);
 }

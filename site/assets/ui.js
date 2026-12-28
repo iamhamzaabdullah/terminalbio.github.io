@@ -10,10 +10,27 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function show(hero, k) {
     const all = $$('.pic > *', hero), next = all[k]; if (!next || next.classList.contains('on')) return;
-    const swap = () => all.forEach(x => { x.classList.toggle('on', x === next); if (x.pause) x === next && !calm.matches ? x.play().catch(() => {}) : x.pause(); });
+    const swap = () => { all.forEach(x => x.classList.toggle('on', x === next)); film(hero); };
     if (next.dataset.src) { next.src = next.dataset.src; delete next.dataset.src; if (next.decode) return void next.decode().then(swap, swap); }
     swap();
   }
+  /* The moving hero: large screens only, never with reduced motion or data saving, and always with a pause button */
+  const wide = matchMedia('(min-width: 860px)');
+  function film(hero) {
+    const v = $('video[data-film]', hero); if (!v) return;
+    let b = $('.filmstop', hero); const on = v.classList.contains('on');
+    if (calm.matches || !wide.matches || (navigator.connection && navigator.connection.saveData)) { v.pause(); if (b) b.hidden = true; return; }
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'filmstop bar';
+      b.addEventListener('click', () => { v.dataset.off = v.dataset.off ? '' : 1; film(hero); });
+      hero.append(b);
+    }
+    if (on && !v.src) v.src = v.dataset.film;
+    const go = on && !v.dataset.off; go ? v.play().catch(() => {}) : v.pause(); b.hidden = !on;
+    b.setAttribute('aria-label', v.dataset.off ? 'Play background animation' : 'Pause background animation');
+    b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (v.dataset.off ? 'M8.500 6v12l9-6z' : 'M9 6.500v11m6-11v11') + '"/></svg>';
+  }
+  for (const q of [calm, wide]) q.addEventListener('change', () => $$('main:not([hidden]) .hero').forEach(film));
   if (!calm.matches && matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => {
     const h = e.target.closest && e.target.closest('.hero'), p = h && $('.pic', h); if (!p) return;
     p.style.setProperty('--dx', (.5 - e.clientX / innerWidth) * 18 + 'px'); p.style.setProperty('--dy', (.5 - e.clientY / innerHeight) * 14 + 'px');
@@ -120,13 +137,20 @@
     const f = $('[data-compose]', scope); if (!f || f.dataset.live) return; f.dataset.live = 1;
     const to = 'support@terminalbio.com', note = $('[role=status]', f);
     const parts = () => { const d = new FormData(f); return { subject: d.get('topic') + (d.get('org') ? ', ' + d.get('org') : ''), body: (d.get('question') || '').trim() + (d.get('name') ? '\n\n' + d.get('name') : '') }; };
+    const ready = () => { const p = parts(), ok = !!p.body; f.question.setAttribute('aria-invalid', !ok); if (!ok) { note.textContent = 'Write your question first.'; f.question.focus(); } return ok && p; };
+    f.question.addEventListener('input', () => { if (f.question.value.trim()) { f.question.removeAttribute('aria-invalid'); note.textContent = ''; } });
+    $('[data-gmail]', f).addEventListener('click', () => {
+      const p = ready(); if (!p) return;
+      open('https://mail.google.com/mail/?view=cm&fs=1&to=' + to + '&su=' + encodeURIComponent(p.subject) + '&body=' + encodeURIComponent(p.body), '_blank', 'noopener');
+      note.textContent = 'Gmail opens in a new tab with this draft. Press Send there.';
+    });
     f.addEventListener('submit', e => {
-      e.preventDefault(); const p = parts(); if (!p.body) { note.textContent = 'Write your question first.'; f.question.focus(); return; }
+      e.preventDefault(); const p = ready(); if (!p) return;
       location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(p.subject) + '&body=' + encodeURIComponent(p.body);
       note.textContent = 'Your email app should open with this draft. If it does not, copy the message and send it to ' + to + '.';
     });
     $('[data-copy]', f).addEventListener('click', async () => {
-      const p = parts(); if (!p.body) { note.textContent = 'Write your question first.'; f.question.focus(); return; }
+      const p = ready(); if (!p) return;
       try { await navigator.clipboard.writeText('To: ' + to + '\nSubject: ' + p.subject + '\n\n' + p.body); note.textContent = 'Message copied. Send it to ' + to + '.'; }
       catch { note.textContent = 'Copying is blocked here. Send your message to ' + to + '.'; }
     });
@@ -142,7 +166,7 @@
   sheet('menu'); const finder = sheet('search');
   if (finder) {
     const input = $('input', finder), list = $('[data-results]', finder), all = window.TB_INDEX || [];
-    const start = ['biocompute/', 'models/', 'platform/', 'xira40/', 'xira3/', 'kuiperhealth/', 'contact/'];
+    const start = ['biocompute/', 'arcarupa/', 'xira3/', 'p/geno/', 'arcarupa/console/', 'kuiperhealth/', 'contact/'];
     const run = () => {
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
       const score = e => words.reduce((n, w) => n + (e.t.toLowerCase().includes(w) ? 3 : 0) + (e.t.toLowerCase().startsWith(w) ? 2 : 0), 0) + (e.k === 'Page' ? 1 : 0);
@@ -163,7 +187,7 @@
 
   function boot(main) {
     initTabs(main); initStudies(main); initShare(main); initCompose(main);
-    const v = $('.pic video.on', main); if (v) calm.matches ? v.pause() : v.play().catch(() => {});
+    $$('.hero', main).forEach(film);
     requestAnimationFrame(() => { $$('.seg,.chips').forEach(thumb); $$('[data-liquid]').forEach(liquid); });
   }
   addEventListener('resize', () => { $$('.seg,.chips').forEach(thumb); $$('[data-liquid]').forEach(liquid); });

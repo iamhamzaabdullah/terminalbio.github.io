@@ -1,4 +1,5 @@
 // Page shell, icons and small building blocks.
+import { existsSync } from 'node:fs';
 // In page HTML, "@path/" is an internal link and "~file" is an asset. The build resolves both.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const slug = p => p.replace(/\/$/, '').replace(/\//g, '-') || 'home';
@@ -19,6 +20,10 @@ const ICONS = {
   mail: '<rect x="3.500" y="5.500" width="17" height="13" rx="3"/><path d="m4.500 8 7.500 5.500L19.500 8"/>',
   layers: '<path d="m12 4 8.500 4.500L12 13 3.500 8.500z"/><path d="m3.500 12.500 8.500 4.500 8.500-4.500m-17 4L12 21l8.500-4.500" /> ',
   grid: '<rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/>',
+  face: '<path d="M6 10.500a6 6 0 0 1 12 0c0 5.500-2.800 10-6 10s-6-4.500-6-10z"/><path d="M9 11.500h1.500m3 0H15M10.500 16h3"/>',
+  tree: '<rect x="4" y="4" width="6" height="6" rx="1"/><circle cx="17" cy="7" r="3"/><path d="M10 7h4m-2 0v7"/><circle cx="12" cy="17" r="3"/>',
+  lock: '<rect x="5.500" y="10.500" width="13" height="9.500" rx="3"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>',
+  pause: '<path d="M9 6.500v11m6-11v11"/>', play: '<path d="M8.500 6v12l9-6z"/>',
   time: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
   wave: '<path d="M6 9.500a4 4 0 0 1 0 5m3.500-7.500a8 8 0 0 1 0 10M13 4.500a12 12 0 0 1 0 15"/>',
 };
@@ -28,7 +33,7 @@ export const logo = `<a class="logo" href="@" aria-label="terminalbio home">${MA
 
 export const NAV = [['biocompute/', 'Biocompute'], ['kuiperhealth/', 'Kuiper Health'], ['applications/', 'Applications'], ['research/', 'Research'], ['blog/', 'Blog'], ['about/', 'About']];
 const TABS = [['', 'Home', 'home'], ['biocompute/', 'Compute', 'chip'], ['research/', 'Research', 'flask'], ['kuiperhealth/', 'Kuiper', 'person']];
-const MENU = [['', 'Home', 'home'], ['biocompute/', 'Biocompute', 'chip'], ['platform/', 'Platform', 'layers'], ['models/', 'Models', 'grid'], ['applications/', 'Applications', 'drag'], ['kuiperhealth/', 'Kuiper Health', 'person'], ['research/', 'Research', 'flask'], ['xira40/', 'XIRA 2040', 'time'], ['xira3/', 'XIRA3', 'layers'], ['blog/', 'Blog', 'pen'], ['about/', 'About', 'person'], ['contact/', 'Contact', 'mail']];
+const MENU = [['', 'Home', 'home'], ['biocompute/', 'Biocompute', 'chip'], ['platform/', 'Platform', 'layers'], ['models/', 'Models', 'grid'], ['applications/', 'Applications', 'drag'], ['p/geno/', 'geno', 'tree'], ['kuiperhealth/', 'Kuiper Health', 'person'], ['research/', 'Research', 'flask'], ['arcarupa/', 'ARCARUPA', 'face'], ['xira40/', 'XIRA 2040', 'time'], ['xira3/', 'XIRA3', 'layers'], ['blog/', 'Blog', 'pen'], ['about/', 'About', 'person'], ['contact/', 'Contact', 'mail'], ['privacy/', 'Privacy', 'lock']];
 
 // Which nav item a page belongs to
 const area = p => p.startsWith('p/geno') ? 'applications/' : p.startsWith('kuiperhealth/') ? 'kuiperhealth/' : p.startsWith('blog/') ? 'blog/' : ['xira3/', 'xira40/', 'arcarupa/'].includes(p) ? 'research/' : ['platform/', 'models/'].includes(p) ? 'biocompute/' : p;
@@ -38,9 +43,9 @@ export const shell = at => ({
   before: `<a class="skip" href="#main">Skip to content</a>
 <header class="top bar" data-liquid>${logo}<nav class="topnav" aria-label="Main">${links(NAV, at)}</nav><div class="topend"><button class="round" type="button" data-open="search" aria-label="Search the site">${ic('search')}</button><a class="btn main" href="@contact/">Contact</a></div></header>`,
   after: `<footer><div>${logo}<p>Intelligence for living systems.</p><p>© 2026 terminalbio</p></div>
-<div><b>Build</b><ul><li><a href="@biocompute/">Biocompute</a></li><li><a href="@platform/">Platform</a></li><li><a href="@models/">Models</a></li><li><a href="@applications/">Applications</a></li></ul></div>
-<div><b>Research</b><ul><li><a href="@research/">Research</a></li><li><a href="@xira40/">XIRA 2040</a></li><li><a href="@xira3/">XIRA3</a></li><li><a href="@blog/">Blog</a></li></ul></div>
-<div><b>Company</b><ul><li><a href="@kuiperhealth/">Kuiper Health</a></li><li><a href="@about/">About</a></li><li><a href="@contact/">Contact</a></li><li><a href="https://github.com/iamhamzaabdullah" rel="noopener">GitHub</a></li></ul></div></footer>
+<div><b>Build</b><ul><li><a href="@biocompute/">Biocompute</a></li><li><a href="@platform/">Platform</a></li><li><a href="@models/">Models</a></li><li><a href="@applications/">Applications</a></li><li><a href="@p/geno/">geno</a></li></ul></div>
+<div><b>Research</b><ul><li><a href="@research/">Research</a></li><li><a href="@arcarupa/">ARCARUPA</a></li><li><a href="@xira40/">XIRA 2040</a></li><li><a href="@xira3/">XIRA3</a></li><li><a href="@blog/">Blog</a></li></ul></div>
+<div><b>Company</b><ul><li><a href="@kuiperhealth/">Kuiper Health</a></li><li><a href="@about/">About</a></li><li><a href="@contact/">Contact</a></li><li><a href="@privacy/">Privacy</a></li><li><a href="https://github.com/iamhamzaabdullah" rel="noopener">GitHub</a></li></ul></div></footer>
 <nav class="tabbar bar" data-liquid aria-label="Tabs">${links(TABS, at, true)}<button type="button" data-open="menu">${ic('menu')}<span>More</span></button></nav>
 <dialog class="sheet bar" id="menu" aria-labelledby="menu-t"><div class="sheet-top"><h2 id="menu-t">Go to</h2><button class="close" data-close type="button" aria-label="Close menu">${ic('close')}</button></div><div class="scroller"><nav aria-label="All pages">${MENU.map(([p, t, i]) => `<a class="inset" href="@${p}">${ic(i)}${t}</a>`).join('')}</nav></div></dialog>
 <dialog class="sheet bar" id="search" aria-label="Search the site"><div class="sheet-top">${ic('search')}<input id="q" type="search" placeholder="Search models, studies, pages" aria-label="Search" autocomplete="off" autofocus><button class="close" data-close type="button" aria-label="Close search">${ic('close')}</button></div><div class="scroller"><ul data-results></ul><p class="none" data-nothing hidden>Nothing matches. Try a model name, a tissue or a method.</p></div></dialog>`,
@@ -48,6 +53,8 @@ export const shell = at => ({
 
 export const mainTag = (p, single) => `<main id="${single ? 'main-' + slug(p.path) : 'main'}" data-page="${slug(p.path)}" data-area="${slug(area(p.path))}"${single && p.path ? ' hidden' : ''}>${p.html}</main>`;
 
+// Link previews: one picture per page in site/assets/share/, made by tools/share.py. A page without one uses the home picture.
+const share = p => { const n = slug(p.path) + '.jpg', at = new URL('./assets/share/' + n, import.meta.url); return 'https://terminalbio.com/assets/share/' + (existsSync(at) ? n : p.post && existsSync(new URL('./assets/share/blog.jpg', import.meta.url)) ? 'blog.jpg' : 'home.jpg'); };
 const FAV = '<link rel="icon" href="~favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="~favicon.svg"><link rel="apple-touch-icon" href="~apple-touch-icon.png">';
 // Multi-page output: relative links, so it works at a domain root, a project path or from a folder.
 export function renderPage(p) {
@@ -57,8 +64,8 @@ export function renderPage(p) {
   const html = `<!doctype html>
 <html lang="en" data-root="${root}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(p.desc)}">${p.noindex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="https://terminalbio.com/${p.path}">`}
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:type" content="website"><meta name="theme-color" content="#f1f3f3">
-${FAV}<link rel="preload" href="~google-sans-flex.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="~glass.css">${p.head || ''}</head>
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:type" content="${p.post ? 'article' : 'website'}"><meta property="og:site_name" content="terminalbio"><meta property="og:url" content="https://terminalbio.com/${p.path}"><meta property="og:image" content="${share(p)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f1f3f3">
+${FAV}<link rel="preload" href="~google-sans-flex.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="~glass.css"><script src="~lock.js" defer></script>${p.head || ''}</head>
 <body>${before}
 ${mainTag(p)}
 ${after}${p.app || ''}
@@ -68,7 +75,7 @@ ${after}${p.app || ''}
 
 /* Blocks */
 // Renders behind a hero. The first is shown; the rest load when their scale is chosen.
-export const pic = names => `<div class="pic" aria-hidden="true">${names.map((n, i) => n === 'h-molecule' ? `<video class="${i ? '' : 'on'}" ${i ? 'data-src' : 'src'}="~h-molecule.mp4" poster="~h-molecule.webp" muted loop playsinline autoplay></video>` : `<img class="${i ? '' : 'on'}" ${i ? 'data-src' : 'src'}="~${n}.webp" alt="">`).join('')}</div>`;
+export const pic = names => `<div class="pic" aria-hidden="true">${names.map((n, i) => n === 'h-molecule' ? `<video class="${i ? '' : 'on'}" data-film="~h-molecule.mp4" poster="~h-molecule.webp" preload="none" muted loop playsinline></video>` : `<img class="${i ? '' : 'on'}" ${i ? 'data-src' : 'src'}="~${n}.webp" alt="">`).join('')}</div>`;
 export const hero = (h, lead, { acts = '', extra = '', home = false, dock = '', art = ['h-cell'] } = {}) => `<section class="hero${home ? '' : ' sub'}">${pic(art)}<div class="say"><h1>${h}</h1><p>${lead}</p>${extra}${acts ? `<div class="acts">${acts}</div>` : ''}</div>${dock}</section>`;
 export const sec = (h, lead, body, id = '') => `<section class="sec"${id ? ` id="${id}"` : ''}><div class="head"><h2>${h}</h2>${lead ? `<p>${lead}</p>` : ''}</div>${body}</section>`;
 export const btn = (href, t, main = true) => `<a class="btn ${main ? 'main' : 'alt'}" href="${href}">${t}</a>`;

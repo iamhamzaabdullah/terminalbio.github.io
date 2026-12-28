@@ -73,7 +73,7 @@ h1{font-size:clamp(34px,4.6vw,58px);font-weight:420;letter-spacing:-.034em;
   line-height:1.03;margin:clamp(22px,3vw,40px) 0 10px}
 h2{font-size:clamp(21px,2.1vw,27px);font-weight:450;letter-spacing:-.024em;
   line-height:1.2;margin:0 0 4px}
-h3{font-size:15px;font-weight:530;letter-spacing:.02em;text-transform:uppercase;
+h2{font-size:15px;font-weight:530;letter-spacing:.02em;text-transform:uppercase;
   color:var(--soft);margin:0 0 14px}
 .lede{font-size:clamp(17px,1.5vw,19.5px);color:var(--soft);max-width:66ch;
   letter-spacing:-.014em}
@@ -293,7 +293,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
   <h1>Acquisition console</h1>
   <p class="lede">Enrolment, consent-gated capture and de-identified export
      for the Nusantara cohort. Everything stays on this device until you
-     export it.</p>
+     export it or connect a site server.</p>
 
   <div class="banner">
     <div><b>Prototype v1.0 — acquisition only.</b> There is no trained model
@@ -311,7 +311,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
   </div>
 
   <div class="card" id="signin-card">
-    <h3>Sign in</h3>
+    <h2>Sign in</h2>
     <p class="gate-note">Every photograph and every enrolment is recorded
        against the person who did it. Enter your operator code before
        starting. Codes come from the site register — this console never
@@ -327,8 +327,9 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
         <label for="f-server">Site server</label>
         <input id="f-server" placeholder="leave blank to work offline"
                autocomplete="off" spellcheck="false" inputmode="url">
-        <p class="hint" id="h-server">Where captures are filed. Blank means
-           this device keeps everything locally and you export by hand.</p>
+        <p class="hint" id="h-server">Where photographs are filed. Blank keeps
+           records and photographs on this device. Photographs file themselves
+           once a server is connected; measurements you can export by hand.</p>
       </div>
       <div class="field">
         <label for="f-key">Site key</label>
@@ -352,7 +353,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
   </div>
 
   <div class="card" id="site-card">
-    <h3>Site and operator</h3>
+    <h2>Site and operator</h2>
     <div class="grid g2">
       <div class="field">
         <label for="f-site">Site code</label>
@@ -381,7 +382,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
   </div>
 
   <div class="card" id="roster-card" hidden>
-    <h3>This session</h3>
+    <h2>This session</h2>
     <div class="scroll"><table id="roster"></table></div>
   </div>
 </section>
@@ -394,7 +395,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
      the coded subject.</p>
 
   <div class="card">
-    <h3>Identification</h3>
+    <h2>Identification</h2>
     <div class="grid g2">
       <div class="field">
         <label>Cohort</label>
@@ -419,7 +420,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
     </div>
 
     <hr class="sep">
-    <h3>Demographics</h3>
+    <h2>Demographics</h2>
     <div class="grid g2">
       <div class="field">
         <label>Sex at birth</label>
@@ -461,7 +462,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
     </div>
 
     <hr class="sep">
-    <h3>Consent</h3>
+    <h2>Consent</h2>
     <div class="field">
       <label>Consent tier recorded on the signed form</label>
       <div class="seg" id="f-tier" role="group">
@@ -483,7 +484,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
      stratified Indonesian normative atlas possible at all.</p>
 
   <div class="card">
-    <h3>Grandparents</h3>
+    <h2>Grandparents</h2>
     <div class="grid g2" id="f-anc"></div>
     <hr class="sep">
     <div class="row">
@@ -512,7 +513,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
         <div class="msg" id="cam-msg">
           <div style="font-size:17px;font-weight:450">Camera not started</div>
           <div style="color:#9aa6aa;max-width:34ch;margin-inline:auto">
-            The preview stays on this device. Nothing is uploaded.</div>
+            The preview stays on this device until you capture.</div>
           <div class="row" style="justify-content:center">
           <button class="btn" id="cam-start" style="background:#f1f3f3;color:#0c1113">Start camera</button>
           <button class="btn ghost" id="pick-start" style="color:#f1f3f3;border-color:rgb(241 243 243/.3)">Use a photo instead</button>
@@ -531,13 +532,13 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
 
     <div>
       <div class="card">
-        <h3>Capture gates</h3>
+        <h2>Capture gates</h2>
         <div class="gates" id="gates"></div>
         <p class="hint" id="gate-note" style="margin-top:12px"></p>
       </div>
 
       <div class="card">
-        <h3>Module usability</h3>
+        <h2>Module usability</h2>
         <p class="hint" style="margin:-6px 0 14px">Tick a module only when it is
            obscured — a nasal tube, tape, a dressing, a hand. A masked module is
            excluded from scoring; it does not exclude the child.</p>
@@ -545,7 +546,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
       </div>
 
       <div class="card">
-        <h3>Capture conditions</h3>
+        <h2>Capture conditions</h2>
         <div class="grid g2">
           <div class="field"><label for="f-illum">Illumination</label>
             <select id="f-illum"><option>diffuse</option><option>mixed</option>
@@ -573,7 +574,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
   </div>
 
   <div class="card">
-    <h3>Captured this session</h3>
+    <h2>Captured this session</h2>
     <div class="scroll"><table id="shots"></table></div>
   </div>
 </section>
@@ -585,7 +586,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
      before you save; a saved subject is corrected by amendment, not by edit.</p>
   <div class="card"><div class="scroll"><table id="review"></table></div></div>
   <div class="card">
-    <h3>Clinic-side record</h3>
+    <h2>Clinic-side record</h2>
     <div class="field" style="margin:0">
       <label>An observation was recorded that no code fits</label>
       <div class="seg" id="f-uncoded" role="group">
@@ -611,14 +612,14 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
   </div>
   <div class="grid g2" style="margin-top:var(--gap);align-items:start">
     <div class="card">
-      <h3>Module deviation (z)</h3>
+      <h2>Module deviation (z)</h2>
       <div class="bars" id="zbars"></div>
       <p class="hint" style="margin-top:14px">Normalised residual per
          embryological module against an age-, sex- and sub-ancestry-matched
          template. Masked modules are omitted, not imputed.</p>
     </div>
     <div class="card">
-      <h3>Ranked candidates</h3>
+      <h2>Ranked candidates</h2>
       <div class="scroll"><table id="cands"></table></div>
       <p class="hint" style="margin-top:14px">A calibrated system reports a
          likelihood ratio with an interval and abstains when the face is
@@ -632,9 +633,9 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
 <section class="step-panel" id="p-export">
   <h1>Export</h1>
   <p class="lede">De-identified rows only: codes, counts and measurements.
-     No photograph, no name, no date leaves this console.</p>
+     The files hold no photograph, no name and no date of birth.</p>
   <div class="card">
-    <h3>Session contents</h3>
+    <h2>Session contents</h2>
     <div class="scroll"><table id="exp-table"></table></div>
     <hr class="sep">
     <div class="row">
@@ -644,13 +645,15 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
     </div>
     <p class="hint" style="margin-top:14px">The JSON matches the Layer 2
        PostgreSQL schema and loads with the ingest script. Clearing removes
-       the local copy only; anything already exported is unaffected.</p>
+       every record and photograph held here; anything already exported or
+       filed is unaffected.</p>
+    <p class="hint" id="held" role="status" style="margin-top:10px"></p>
   </div>
 </section>
 
 </main>
 
-<div class="page">
+<div class="page" role="region" aria-label="Research use and data protection">
   <div class="legal">
     <p><b>Research use only.</b> ARCARUPA Nusantara is a research study.
     This console is not a medical device, it produces no diagnosis, and
@@ -689,7 +692,7 @@ footer{margin:clamp(34px,5vw,64px) 0 0;padding:26px 0;border-top:1px solid var(-
       <path d="M7 12h18v17h17v18H25v21H7V47h18V29H7z"/>
       <path fill-rule="evenodd" d="M39 9h17v26h8a17 17 0 0 1 0 34H39V9Zm17 42v1h8a4 4 0 0 0 0-8h-8v7Z"/>
     </g></svg>
-    <span>ARCARUPA Nusantara · acquisition console v1.0 · prototype</span>
+    <span>ARCARUPA Nusantara · acquisition console v1.1 · prototype</span>
   </div>
   <div id="store-state">Local storage: checking…</div>
 </footer>
@@ -913,28 +916,36 @@ async function probeServer(){
   }
 }
 
+/* What the server needs to know about a child before it accepts a
+   photograph. Kept beside each stored photograph, so one taken offline
+   can still be filed after the enrolment has left the screen. */
+function enrolment(){
+  const s = S.subject, id = subjectId();
+  return {
+    subject:{subject_id:id, cohort:s.cohort, site_code:S.site,
+      sex_at_birth:s.sex, dsd_flag:!!s.dsd,
+      age_at_enrolment_days:s.age, gestational_age_weeks:s.ga,
+      birth_weight_g:s.bw, consent_tier:Number(s.tier),
+      uncoded_note_exists:!!s.uncoded,
+      enrolled_by:s.enroller || S.operator},
+    ancestry: LINEAGES.map(([k])=>({lineage:k,
+      suku_code:Number(s.ancestry[k].code)||null,
+      suku_group:s.ancestry[k].code?SUKU[s.ancestry[k].code][1]:null,
+      origin_province:s.ancestry[k].prov || null,
+      report_source:s.ancestry[k].src,
+      report_confidence:s.ancestry[k].conf}))
+  };
+}
+function sendEnrolment(e){
+  return api("/api/v1/subjects", {method:"POST",
+    headers:{"Content-Type":"application/json"}, body:JSON.stringify(e)});
+}
+
 async function pushSubject(){
   if(!online() || S.subjectPushed || !S.subject) return true;
-  const s = S.subject;
   reserveSerial();
-  const id = subjectId();
   try{
-    await api("/api/v1/subjects", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({
-        subject:{subject_id:id, cohort:s.cohort, site_code:S.site,
-          sex_at_birth:s.sex, dsd_flag:!!s.dsd,
-          age_at_enrolment_days:s.age, gestational_age_weeks:s.ga,
-          birth_weight_g:s.bw, consent_tier:Number(s.tier),
-          uncoded_note_exists:!!s.uncoded,
-          enrolled_by:s.enroller || S.operator},
-        ancestry: LINEAGES.map(([k])=>({lineage:k,
-          suku_code:Number(s.ancestry[k].code)||null,
-          suku_group:s.ancestry[k].code?SUKU[s.ancestry[k].code][1]:null,
-          origin_province:s.ancestry[k].prov || null,
-          report_source:s.ancestry[k].src,
-          report_confidence:s.ancestry[k].conf}))
-      })});
+    await sendEnrolment(enrolment());
     S.subjectPushed = true;
     return true;
   }catch(e){
@@ -951,21 +962,48 @@ async function pushOne(entry){
   await queueDel(entry.image_id);
 }
 
+let draining = false;
 async function drainQueue(announce){
-  if(!online()) return;
   const items = await queueAll();
   S.pending = items.length;
-  renderShots();
+  renderShots(); renderHeld();
+  if(!online() || draining) return;
+  draining = true;
+  try{ await fileAll(items, announce); } finally{ draining = false; }
+}
+async function fileAll(items, announce){
   if(!items.length) return;
   let sent = 0, failed = 0;
   for(const it of items){
-    try{ await pushOne(it); sent++; markUpload(it.image_id, "ok"); }
+    try{ if(it.enrol) await sendEnrolment(it.enrol);   // a repeat is harmless
+         await pushOne(it); sent++; markUpload(it.image_id, "ok"); }
     catch(e){ failed++; markUpload(it.image_id, "queued"); }
   }
   S.pending = (await queueAll()).length;
-  renderShots();
+  if(sent) save();
+  renderShots(); renderHeld();
   if(announce && sent) toast(`Filed ${sent} photograph${sent===1?"":"s"}`
     + (failed ? `, ${failed} still waiting` : ""));
+}
+
+async function queueClear(){
+  try{
+    const db = await idb();
+    await new Promise((res,rej)=>{ const r=tx(db,"readwrite").clear();
+      r.onsuccess=res; r.onerror=()=>rej(r.error); });
+    return true;
+  }catch(e){ return false; }
+}
+
+/* How many photographs this device still holds, and what happens next. */
+function renderHeld(){
+  const h=$("#held"); if(!h) return;
+  const n=S.pending;
+  h.textContent = !n ? "No photograph is waiting on this device."
+    : `${n} photograph${n===1?" is":"s are"} on this device, waiting for a `
+      + "site server. "
+      + (online() ? "They file themselves when it answers."
+                  : "Sign in with a server address and key to file them.");
 }
 
 function markUpload(image_id, state){
@@ -1045,6 +1083,7 @@ function goto(id){
   if(id==="candidates") renderCands();
   if(id==="export") renderExport();
   if(id==="session") renderSession();
+  if(id==="capture") initLandmarks();
   if(id==="capture" && online()) pushSubject();
 }
 function renderFoot(){
@@ -1070,7 +1109,8 @@ function renderFoot(){
     capture:"Three passing views are needed: frontal, left profile, right profile.",
     review:"Saving writes a de-identified row. Corrections are amendments.",
     candidates:"Simulated output. Not a diagnosis.",
-    export:"Nothing has left this device."
+    export: online() ? "Photographs go only to your site server."
+                     : "Photographs stay on this device."
   };
   note.textContent = msgs[S.step] || "";
 }
@@ -1084,6 +1124,8 @@ function newSubject(){
   S.reserved = null;
   lockCohort();
   S.images = []; S.masks = {}; S.tries = {}; S.session_no = 1;
+  S.view = "FR"; S.manual = false; segSet("#f-view","FR");      // every child starts at the front
+  $("#viewtag").textContent = VIEWS.FR; renderShots(); renderMods();
   LINEAGES.forEach(([k])=> S.subject.ancestry[k] = {code:"", conf:"certain",
                                                     src:"mother", prov:""});
   ["#f-age","#f-ga","#f-bw"].forEach(s=>$(s).value="");
@@ -1305,7 +1347,7 @@ async function useStill(file){
       const f = res && res.faceLandmarks && res.faceLandmarks[0];
       if(f){
         S.metrics.face = true;
-        const L=f[33], R=f[263];
+        const L=f[468]||f[33], R=f[473]||f[263];
         S.metrics.ipd = Math.round(Math.hypot(
           (R.x-L.x)*img.naturalWidth, (R.y-L.y)*img.naturalHeight));
         const mx = res.facialTransformationMatrixes;
@@ -1347,17 +1389,22 @@ function blurScore(v){
   return Math.max(0, sq/n - mean*mean);
 }
 
-/* Optional: MediaPipe face landmarks. Absent, pose and scale become
-   operator-confirmed against the on-screen guide. */
+/* Optional: MediaPipe face landmarks, served from this site and loaded
+   the first time the capture screen opens. Absent, or slow, pose and
+   scale become operator-confirmed against the on-screen guide. */
+let lmAsked = false;
 async function initLandmarks(){
+  if(lmAsked) return;
+  lmAsked = true;
+  setTimeout(()=>{ if(S.lmStatus==="loading"){ S.lmStatus="off"; renderGates(); } }, 45000);
   try{
     const mod = await import(
-      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/vision_bundle.mjs");
+      "./vision/vision_bundle.mjs");
     const fs = await mod.FilesetResolver.forVisionTasks(
-      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm");
+      "./vision");
     lm = await mod.FaceLandmarker.createFromOptions(fs,{
       baseOptions:{modelAssetPath:
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/face_landmarker.task"},
+        "./vision/face_landmarker.task"},
       runningMode:"VIDEO", numFaces:1,
       outputFacialTransformationMatrixes:true});
     S.lmStatus="on";
@@ -1371,8 +1418,9 @@ function poseFromMatrix(m){
   const r=(i,j)=>a[j*4+i];
   const sy = Math.hypot(r(0,0), r(1,0));
   return {
-    pitch: Math.atan2(-r(2,0), sy)*180/Math.PI,
-    yaw:   Math.atan2(r(2,1), r(2,2))*180/Math.PI,
+    /* x is right and y is up, so turning the head is about y. */
+    yaw:   Math.atan2(-r(2,0), sy)*180/Math.PI,
+    pitch: Math.atan2(r(2,1), r(2,2))*180/Math.PI,
     roll:  Math.atan2(r(1,0), r(0,0))*180/Math.PI
   };
 }
@@ -1394,8 +1442,8 @@ function loop(){
     const f = res && res.faceLandmarks && res.faceLandmarks[0];
     if(f){
       S.metrics.face = true;
-      /* 33 and 263 are the outer eye corners in the 478-point mesh. */
-      const L=f[33], R=f[263];
+      /* 468 and 473 are the pupil centres in the 478-point mesh. */
+      const L=f[468]||f[33], R=f[473]||f[263];
       S.metrics.ipd = Math.round(Math.hypot(
         (R.x-L.x)*v.videoWidth, (R.y-L.y)*v.videoHeight));
       const mx = res.facialTransformationMatrixes;
@@ -1441,15 +1489,18 @@ function poseLimit(){
   const a = S.subject && S.subject.age;
   return (a!==null && a<GATE.INFANT_DAYS) ? GATE.POSE_DEG_INFANT : GATE.POSE_DEG;
 }
+/* A profile hides one eye, so only the frontal view can be measured.
+   Profiles are confirmed by the operator against the guide. */
+function autoView(){ return !!lm && S.view==="FR"; }
 function gateStates(){
   const m=S.metrics, lim=poseLimit();
-  const auto = !!lm;
+  const auto = autoView();
   const masked = MODULES.filter(([k])=> S.masks[k] && S.masks[k]!=="none").length;
   return [
     {k:"face", lbl:"Face detected",
      state: auto ? (m.face?"pass":"fail") : (S.manual?"manual":"manual"),
      n: auto ? (m.face?"yes":"none") : "operator"},
-    {k:"pose", lbl:`Yaw and pitch within ${lim}°`,
+    {k:"pose", lbl: S.view==="FR" ? `Yaw and pitch within ${lim}°` : "True profile",
      state: auto ? ((m.face && Math.abs(m.yaw)<=lim && Math.abs(m.pitch)<=lim)
                     ?"pass":"fail") : "manual",
      n: auto ? (m.face?`${m.yaw.toFixed(1)}° / ${m.pitch.toFixed(1)}°`:"—")
@@ -1459,9 +1510,9 @@ function gateStates(){
             : (m.blur>=GATE.BLUR_MIN?"pass":"fail"),
      n: Number.isNaN(m.blur) ? (wctx ? "not measured" : "operator")
         : m.blur.toFixed(0)},
-    {k:"ipd", lbl:`Interpupillary distance at or above ${GATE.IPD_MIN} px`,
+    {k:"ipd", lbl: S.view==="FR" ? `Interpupillary distance at or above ${GATE.IPD_MIN} px` : "Face fills the oval",
      state: auto ? (m.ipd>=GATE.IPD_MIN?"pass":"fail") : "manual",
-     n: auto ? (m.ipd||"—")+" px" : "fill the oval"},
+     n: auto ? (m.ipd||"—")+" px" : (S.view==="FR" ? "fill the oval" : "operator")},
     {k:"mask", lbl:`No more than ${GATE.MASK_MAX} modules obscured`,
      state: masked<=GATE.MASK_MAX?"pass":"fail", n:`${masked} of 5`},
     {k:"consent", lbl:"Consent tier recorded before shutter",
@@ -1488,10 +1539,14 @@ function renderGates(){
   });
   const note=$("#gate-note");
   if(S.lmStatus==="loading") note.textContent="Loading the face-landmark model…";
-  else if(S.lmStatus==="off"){
-    note.innerHTML = "Automatic landmarks unavailable on this device, so pose, "
-      + "face detection and scale are operator-confirmed. Align the eyes to the "
-      + "dashed line and fill the oval, then tick to confirm. "
+  else if(S.lmStatus==="off" || S.view!=="FR"){
+    note.innerHTML = (S.lmStatus==="off"
+      ? "Automatic landmarks unavailable on this device, so pose, "
+        + "face detection and scale are operator-confirmed. "
+      : "A profile hides one eye, so side views are operator-confirmed. ")
+      + (S.view==="FR" ? "Align the eyes to the dashed line and fill the oval, "
+                       : "Turn the head fully to the side and fill the oval, ")
+      + "then tick to confirm. "
       + '<label style="display:inline-flex;gap:8px;align-items:center;margin-top:10px;'
       + 'font-size:14px;color:var(--ink);font-weight:450">'
       + '<input type="checkbox" id="man" style="width:auto"> '
@@ -1536,7 +1591,7 @@ async function shoot(){
   const sidv = subjectId();
   const id = `${sidv}-S${S.session_no}-${S.view}-${pad(seq,2)}`;
   const masked = MODULES.filter(([k])=> S.masks[k] && S.masks[k]!=="none").length;
-  const lim = poseLimit();
+  const lim = poseLimit(), auto = autoView();
   const corrected = (s.age!==null && s.age<730 && s.ga)
     ? Math.max(0, s.age - Math.max(0, Math.round(280 - s.ga*7))) : null;
   const rec = {
@@ -1552,14 +1607,14 @@ async function shoot(){
     illumination:$("#f-illum").value, background:$("#f-bg").value,
     expression:$("#f-expr").value, eyes:$("#f-eyes").value,
     head_support:$("#f-head").value,
-    yaw_deg:lm?S.metrics.yaw:null, pitch_deg:lm?S.metrics.pitch:null,
-    roll_deg:lm?S.metrics.roll:null,
+    yaw_deg:auto?S.metrics.yaw:null, pitch_deg:auto?S.metrics.pitch:null,
+    roll_deg:auto?S.metrics.roll:null,
     blur_score:Number.isNaN(S.metrics.blur)?null:S.metrics.blur,
-    ipd_px:lm?S.metrics.ipd:null,
+    ipd_px:auto?S.metrics.ipd:null,
     attempts: (S.tries[S.view] || 0) + 1,
     operator_id:S.operator, device_label:S.device || null, qc_pass:true,
     consent_tier:Number(s.tier),
-    pose_limit_deg:lim, landmarks_auto:!!lm,
+    pose_limit_deg:lim, landmarks_auto:auto,
     occlusion: Object.fromEntries(MODULES.map(([k])=>[k, S.masks[k]||"none"])),
     modules_masked:masked
   };
@@ -1567,16 +1622,18 @@ async function shoot(){
   S.images.push(rec);
   S.tries[S.view] = 0;                     // this view is captured
 
-  if(online()){
-    const grabbed = await grabFrame();
-    const blob = grabbed && grabbed.blob;
-    rec.reencoded = !!(grabbed && grabbed.reencoded);
-    if(!blob){
-      rec.upload = "error";
-      toast("The frame could not be read, so nothing was filed. Retake it.");
-    }else{
-      const entry = {image_id:rec.image_id, blob, meta:rec};
-      const safe = await queuePut(entry);
+  /* Every photograph goes into this device's own store first. With a
+     server it is then filed; without one it waits here for one. */
+  const grabbed = await grabFrame();
+  const blob = grabbed && grabbed.blob;
+  rec.reencoded = !!(grabbed && grabbed.reencoded);
+  if(!blob){
+    rec.upload = "error";
+    toast("The frame could not be read, so nothing was kept. Retake it.");
+  }else{
+    const entry = {image_id:rec.image_id, blob, meta:rec, enrol:enrolment()};
+    const safe = await queuePut(entry);
+    if(online()){
       if(!safe) toast("This device cannot hold a queue, so do not close the "
                       + "page until the tick appears.");
       if(await pushSubject()){
@@ -1584,9 +1641,13 @@ async function shoot(){
         catch(e){ rec.upload = "queued";
                   toast("Saved on this device, waiting for the server."); }
       }else{ rec.upload = "queued"; }
-      S.pending = (await queueAll()).length;
+    }else if(!safe){
+      rec.upload = "error";
+      toast("This browser could not keep the photograph. Leave private "
+            + "browsing or free some space, then retake it.");
     }
   }
+  S.pending = (await queueAll()).length;
   const f=$("#shot"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
   if(S.mode==="still"){ S.stillReady=false; S.stillFile=null;
     $("#still").style.display="none";
@@ -1600,6 +1661,7 @@ async function shoot(){
   const nextView = ["FR","PL","PR"].find(x=>!done.has(x));
   if(nextView){ S.view=nextView; segSet("#f-view",nextView);
                 $("#viewtag").textContent=VIEWS[nextView]; }
+  S.manual=false; renderGates();       // each photograph is confirmed on its own
 }
 function renderShots(){
   const t=$("#shots");
@@ -1695,7 +1757,7 @@ function renderReview(){
     + "is used. Residuals carry wider intervals than for a homogeneous subject.");
   const w=$("#review-warn");
   w.hidden = !warns.length;
-  if(warns.length) w.innerHTML = "<h3>Before you save</h3><ul style=\"margin:0;"
+  if(warns.length) w.innerHTML = "<h2>Before you save</h2><ul style=\"margin:0;"
     + "padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:var(--soft)\">"
     + warns.map(x=>`<li>${x}</li>`).join("") + "</ul>";
 }
@@ -1766,6 +1828,7 @@ function renderCands(){
 
 /* ---------- export ----------------------------------------------- */
 function renderExport(){
+  queueAll().then(q=>{ S.pending=q.length; renderHeld(); });
   const t=$("#exp-table");
   if(!S.saved.length){
     t.innerHTML='<tbody><tr><td style="color:var(--soft)">'
@@ -1958,7 +2021,7 @@ function init(){
   segInit("#f-cohort", v=>{ if(S.subject){S.subject.cohort=v; sid();} });
   segInit("#f-sex",    v=>{ if(S.subject){S.subject.sex=v; sid();} });
   segInit("#f-tier",   v=>{ if(S.subject){S.subject.tier=v; sid(); renderGates();} });
-  segInit("#f-view",   v=>{ S.view=v; $("#viewtag").textContent=VIEWS[v]; });
+  segInit("#f-view",   v=>{ S.view=v; S.manual=false; $("#viewtag").textContent=VIEWS[v]; renderGates(); });
   segInit("#f-dsd",     v=>{ if(S.subject) S.subject.dsd = v==="1"; });
   segInit("#f-uncoded", v=>{ if(S.subject) S.subject.uncoded = v==="1"; });
   $("#f-session").oninput = e=>{
@@ -2005,23 +2068,35 @@ function init(){
   };
   $("#dl-json").onclick = exportJSON;
   $("#dl-csv").onclick  = exportCSV;
-  $("#wipe").onclick = ()=>{
+  $("#wipe").onclick = async ()=>{
+    S.pending = (await queueAll()).length;
     const host=$("#wipe").parentElement;
     if($("#wipe-confirm")) return;
     const box=el("div",{id:"wipe-confirm"});
     box.style.cssText="flex:1 1 100%;margin-top:14px;padding:14px 18px;"
       +"border-radius:var(--r-sm);background:rgb(180 67 46/.075);"
       +"border:1px solid rgb(180 67 46/.22);font-size:14.5px;color:#6d2a1c";
-    box.innerHTML = `Remove all ${S.saved.length} subject(s) held on this `
-      + `device? Anything already exported is unaffected. `
+    box.innerHTML = `Remove ${S.saved.length} subject${S.saved.length===1?"":"s"} and `
+      + `${S.pending} photograph${S.pending===1?"":"s"} from this device? `
+      + (S.pending ? "Those photographs have not reached a site server and "
+                     + "cannot be recovered. " : "")
+      + `Anything already exported or filed is unaffected. `
       + `<span class="row" style="margin-top:12px">`
       + `<button class="btn" id="wipe-yes" style="background:#b4432e;padding:9px 18px;font-size:14.5px">Remove them</button>`
       + `<button class="btn ghost" id="wipe-no" style="padding:9px 18px;font-size:14.5px">Keep them</button></span>`;
     host.append(box);
     $("#wipe-no").onclick=()=>box.remove();
-    $("#wipe-yes").onclick=()=>{
-      S.saved=[]; S.serial=0; save(); box.remove();
-      renderExport(); renderSession(); buildNav(); toast("Device cleared");
+    $("#wipe-yes").onclick=async ()=>{
+      const cleared = await queueClear();
+      /* The enrolment on screen goes too: its photographs are gone. The
+         serial does not restart, so an id is never given to two children. */
+      S.saved=[]; S.images=[]; S.subject=null; S.masks={}; S.manual=false;
+      S.reserved=null; S.subjectPushed=false; lockCohort();
+      save(); box.remove(); renderShots();
+      renderExport(); renderSession(); buildNav(); renderFoot();
+      toast(cleared ? "Device cleared"
+        : "Records cleared, but the photograph store did not answer. "
+          + "Clear this site's data in the browser settings.");
     };
   };
 
@@ -2058,7 +2133,6 @@ function init(){
   renderSignin();
   applyFacing();
   $("#facing").hidden = true;      // shown once the stage is live
-  initLandmarks();
   renderGates();
 }
 function restore(d){

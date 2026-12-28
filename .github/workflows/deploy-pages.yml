@@ -26,10 +26,10 @@ jobs:
           node-version: '22'
       - name: Install locked dependencies
         run: npm ci
-      - name: Test blog publishing
-        run: node --test scripts/blog.test.mjs
-      - name: Build static site
-        run: npm run build
+      - name: Test
+        run: npm test
+      - name: Build and check static site
+        run: npm run check
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
